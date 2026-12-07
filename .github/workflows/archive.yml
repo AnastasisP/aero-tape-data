@@ -28,13 +28,15 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      # Only the manifest, state and the current + previous month of raw files:
-      # older day files are never written again (store.mjs SPARSE_DAYS).
+      # Only the manifest, state and the last three months of raw files: store.mjs requires the day files of the
+      # SPARSE_DAYS (32) before the newest cursor, and two months can be as short as 28 days back. On 2026-12-01
+      # the files of 29-31 Oct were outside a two-month checkout, every run failed and the cursor stood at 30 Nov.
       - name: Months to check out
         id: months
         run: |
           echo "cur=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
           echo "prev=$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m)" >> "$GITHUB_OUTPUT"
+          echo "prev2=$(date -u -d "$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m-01) -1 day" +%Y-%m)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -45,6 +47,7 @@ jobs:
             /README.md
             /v1/manifest.json
             /state/
+            /v1/*/*/${{ steps.months.outputs.prev2 }}/
             /v1/*/*/${{ steps.months.outputs.prev }}/
             /v1/*/*/${{ steps.months.outputs.cur }}/
 
