@@ -33,6 +33,9 @@ function arg(name) {
 const dir = arg("dir");
 const offline = process.argv.includes("--offline");
 const history = process.argv.includes("--history");
+// --base <ref>: the append-only check compares with this ref (default HEAD: the run's working tree before its commit;
+// the audit after the push uses HEAD~1, the commit before the run's)
+const base = arg("base") ?? "HEAD";
 if (!dir) {
   console.error("usage: node scripts/tape/verify-archive.mjs --dir <tape-data> [--offline] [--history]");
   process.exit(2);
@@ -80,9 +83,10 @@ for (const chain of chains) {
   }
   const from = Math.max(Math.ceil((activation ?? cursor) / HOUR) * HOUR, cursor - WINDOW_HOURS * HOUR);
   const gaps = [];
+  const recorded = new Set(store.gaps(chain.chainId).map((g) => g.bucket)); // a recorded gap is a named hole, not a missing hour
   for (let h = from; h <= cursor; h += HOUR) {
     const n = seen.get(h) ?? 0;
-    if (n === 0) gaps.push(h);
+    if (n === 0 && !recorded.has(h)) gaps.push(h);
     if (n > 1) fail(`${chain.slug}: hour ${h} sampled ${n} times`);
   }
   if (gaps.length) fail(`${chain.slug}: ${gaps.length} missing hours, first ${new Date(gaps[0] * 1000).toISOString()}`);
@@ -164,7 +168,7 @@ if (existsSync(join(dir, ".git"))) {
     }
   })();
   if (hasHead) {
-    for (const [, , path] of deleted(git("diff", "--numstat", "HEAD", "--", STORE_VERSION))) fail(`append-only: ${path} lost lines vs HEAD`);
+    for (const [, , path] of deleted(git("diff", "--numstat", base, "--", STORE_VERSION))) fail(`append-only: ${path} lost lines vs ${base}`);
     if (history) {
       for (const [, , path] of deleted(git("log", "--numstat", "--format=", "--", STORE_VERSION))) fail(`append-only: a commit deleted lines in ${path}`);
     }

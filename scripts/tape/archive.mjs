@@ -12,6 +12,7 @@ import { clientFor, withRetry } from "./client.mjs";
 import { firstBlockAtOrAfter, safeHead } from "./blocks.mjs";
 import { readHourSnapshot } from "./snapshot.mjs";
 import { TapeStore } from "./store.mjs";
+import { planGaps } from "./gaps.mjs";
 import { rootStateAbi } from "./abis.mjs";
 import { allocationRows, readLeafAllocations, readLeafTokenStates, readRootTokenChains, tokenStateRows } from "./allocations.mjs";
 import { SCHEMA_VERSION } from "./snapshot.mjs";
@@ -48,7 +49,8 @@ let abandoned = false;
 
 const chains = loadChains().filter((c) => !only || only.includes(c.slug));
 const { files } = loadDeployments();
-const store = new TapeStore(out);
+// The archiver opens from the manifest and the watermark alone (DATA-INTEGRITY item 2): history is audited after the push.
+const store = new TapeStore(out, { verify: false });
 for (const r of store.repairs) console.log(`repair ${r}`);
 
 // Activation is read once from the root chain's Minter, never hardcoded.
@@ -182,6 +184,13 @@ const archiveChain = async (chain) => {
     const lastComplete = Math.min(Math.floor(Number(head.timestamp) / HOUR) * HOUR, Math.floor(Number(rootHead.timestamp) / HOUR) * HOUR);
     const cursor = store.cursor(chain.chainId);
     let hour = cursor === null ? Math.ceil(activation / HOUR) * HOUR : cursor + HOUR;
+    // Item 3: hours older than the RPC reach cannot be read by any run: one gap record each, once, never retried.
+    const gap = planGaps(cursor, lastComplete, RING_HOURS);
+    if (gap) {
+      const n = store.recordGaps(chain.chainId, gap.from, gap.to, "beyond-rpc-reach", lateMetrics.map((m) => m.metric));
+      console.log(`${chain.slug}: ${n} hours beyond the RPC reach recorded as gaps (${new Date(gap.from * 1000).toISOString()} to ${new Date(gap.to * 1000).toISOString()})`);
+      hour = gap.resume;
+    }
     let lo = await client.getBlock({ blockNumber: 0n });
     const programs = store.programs(chain.chainId);
     const gauges = store.gauges(chain.chainId);

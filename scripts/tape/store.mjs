@@ -9,7 +9,21 @@ import { dirname, join } from "node:path";
 import { assertRecord } from "./schema.mjs";
 
 export const STORE_VERSION = "v1";
-export const SPARSE_DAYS = 32;
+/**
+ * Day files this recent are always checked out (the workflow takes three calendar months, so at least 59 days on
+ * the 1st of any month). The audit requires them; older absent files are not checked out, not missing.
+ * 2026-12-01: 32 days against a two-month checkout stopped the archiver for a week.
+ */
+export const SPARSE_DAYS = 28;
+
+/** A failure of the store with a name the run records as its state (never an anonymous throw at start). */
+export class TapeStoreError extends Error {
+  constructor(code, message) {
+    super(message);
+    this.name = "TapeStoreError";
+    this.code = code; // "missing-file" | "hash-mismatch" | "short-file" | "tail-past-manifest"
+  }
+}
 
 const sha = (buf) => createHash("sha256").update(buf).digest("hex");
 
@@ -26,8 +40,10 @@ export class TapeStore {
   /**
    * @param root     store root (the tape-data checkout)
    * @param readOnly verify only: an interrupted append is an error instead of being cut
+   * @param verify   false (the archiver): open from the manifest alone, history is not re-read. The files an
+   *                 append touches are checked when it writes; `audit()` checks all of them, after the push.
    */
-  constructor(root, { readOnly = false } = {}) {
+  constructor(root, { readOnly = false, verify = true } = {}) {
     this.readOnly = readOnly;
     this.root = root;
     this.dir = join(root, STORE_VERSION);
@@ -41,30 +57,63 @@ export class TapeStore {
     this.manifest.tokens ??= {};
     this.manifest.gauges ??= {};
     this.manifest.feeCheckpoints ??= {};
+    this.manifest.gaps ??= {};
     this.repairs = [];
-    this.#checkIntegrity();
+    if (verify) this.audit();
   }
 
-  #checkIntegrity() {
-    // A sparse checkout (the workflow) holds only recent months. Day files older than
-    // SPARSE_DAYS before the newest cursor are never written again, so they may be absent.
+  /**
+   * Checks every file of the manifest against its hash and cuts an interrupted append. Throws a TapeStoreError.
+   * A sparse checkout (the workflow) holds only recent months. Day files older than SPARSE_DAYS before the
+   * newest cursor are never written again, so they may be absent.
+   */
+  audit() {
     const newest = Math.max(0, ...Object.values(this.manifest.cursors));
     const oldestRequired = dayOf(newest - SPARSE_DAYS * 86400);
     for (const [rel, m] of Object.entries(this.manifest.files)) {
       const abs = join(this.dir, rel);
       if (!existsSync(abs)) {
         if (rel.slice(-16, -6) < oldestRequired) continue;
-        throw new Error(`tape: ${rel} is in the manifest but missing`);
+        throw new TapeStoreError("missing-file", `tape: ${rel} is in the manifest but missing`);
       }
       const buf = readFileSync(abs);
-      if (buf.length < m.bytes) throw new Error(`tape: ${rel} is shorter than the manifest (${buf.length} < ${m.bytes})`);
-      if (sha(buf.subarray(0, m.bytes)) !== m.sha256) throw new Error(`tape: ${rel} content does not match the manifest hash`);
+      if (buf.length < m.bytes) throw new TapeStoreError("short-file", `tape: ${rel} is shorter than the manifest (${buf.length} < ${m.bytes})`);
+      if (sha(buf.subarray(0, m.bytes)) !== m.sha256) throw new TapeStoreError("hash-mismatch", `tape: ${rel} content does not match the manifest hash`);
       if (buf.length > m.bytes) {
-        if (this.readOnly) throw new Error(`tape: ${rel} has ${buf.length - m.bytes} bytes past the manifest`);
+        if (this.readOnly) throw new TapeStoreError("tail-past-manifest", `tape: ${rel} has ${buf.length - m.bytes} bytes past the manifest`);
         truncateSync(abs, m.bytes);
         this.repairs.push(`${rel}: cut ${buf.length - m.bytes} bytes of an interrupted append`);
       }
     }
+  }
+
+  /** Hours recorded as gaps for a chain: [{ bucket, reason }]. */
+  gaps(chainId) {
+    return this.manifest.gaps[chainId] ?? [];
+  }
+
+  /**
+   * Records each hour from `fromHour` to `toHour` (both inclusive, whole hours) as one gap and moves the chain
+   * cursor and the cursors of `metrics` over them, so the next run starts after the gap and never retries it.
+   * For hours older than the RPC's reach: no endpoint serves their state, so no later run can read them.
+   */
+  recordGaps(chainId, fromHour, toHour, reason, metrics = []) {
+    const prev = this.cursor(chainId);
+    if (toHour < fromHour) return 0;
+    if (prev !== null && fromHour <= prev) throw new TapeStoreError("gap-overlap", `tape: gap ${fromHour} starts at or before the cursor ${prev}`);
+    const list = (this.manifest.gaps[chainId] ??= []);
+    let n = 0;
+    for (let h = fromHour; h <= toHour; h += 3600) {
+      list.push({ bucket: h, reason });
+      n++;
+    }
+    this.manifest.cursors[chainId] = toHour;
+    for (const m of metrics) {
+      const mc = this.metricCursor(chainId, m);
+      if (mc === null || mc < toHour) (this.manifest.metricCursors[chainId] ??= {})[m] = toHour;
+    }
+    this.#writeManifest();
+    return n;
   }
 
   /** Last archived hour for a chain, or null. */
@@ -184,6 +233,21 @@ export class TapeStore {
     this.#writeManifest();
   }
 
+  /** The one file an append touches: its bytes up to the manifest must still hash to the manifest; a tail is cut. */
+  #checkBeforeAppend(rel, abs) {
+    const m = this.manifest.files[rel];
+    if (!m) return;
+    if (!existsSync(abs)) throw new TapeStoreError("missing-file", `tape: ${rel} is in the manifest but missing`);
+    const buf = readFileSync(abs);
+    if (buf.length < m.bytes) throw new TapeStoreError("short-file", `tape: ${rel} is shorter than the manifest (${buf.length} < ${m.bytes})`);
+    if (sha(buf.subarray(0, m.bytes)) !== m.sha256) throw new TapeStoreError("hash-mismatch", `tape: ${rel} content does not match the manifest hash`);
+    if (buf.length > m.bytes) {
+      if (this.readOnly) throw new TapeStoreError("tail-past-manifest", `tape: ${rel} has ${buf.length - m.bytes} bytes past the manifest`);
+      truncateSync(abs, m.bytes);
+      this.repairs.push(`${rel}: cut ${buf.length - m.bytes} bytes of an interrupted append`);
+    }
+  }
+
   #append(chainId, bucket, records) {
     const byFile = new Map();
     for (const r of records) {
@@ -196,6 +260,7 @@ export class TapeStore {
     for (const [rel, text] of byFile) {
       const abs = join(this.dir, rel);
       mkdirSync(dirname(abs), { recursive: true });
+      this.#checkBeforeAppend(rel, abs);
       appendFileSync(abs, text);
       const buf = readFileSync(abs);
       const lines = (this.manifest.files[rel]?.lines ?? 0) + text.split("\n").length - 1;
