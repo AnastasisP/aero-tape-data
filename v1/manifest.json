@@ -457,9 +457,9 @@
       "lines": 1464
     },
     "1/cl-liquidity/2026-12/2026-12-11.jsonl": {
-      "sha256": "856def9d66e16c57b13f896daa6583a2f9597c70b29095656051fd1151351cbf",
-      "bytes": 302358,
-      "lines": 915
+      "sha256": "0ead69eacf98aa14f4512878ec1b17927574b27c69f6496d3ec85e086787d513",
+      "bytes": 322514,
+      "lines": 976
     },
     "1/fee-checkpoint/2026-10/2026-10-23.jsonl": {
       "sha256": "d959349e07583734f1bd2d829288c07dd55a5dd9881f07f3560fb64743bb9247",
@@ -692,9 +692,9 @@
       "lines": 194
     },
     "1/fee-checkpoint/2026-12/2026-12-11.jsonl": {
-      "sha256": "102491cecb67070dfcfa7f8dcddf2ebf1baf89ba680f4063da20d62d3dbc645f",
-      "bytes": 30602,
-      "lines": 69
+      "sha256": "416cf460d00b8c6075e8f4337acd8f335959491a7a8008c722d02fb2d3a9daaa",
+      "bytes": 31918,
+      "lines": 72
     },
     "1/gauge-registry/2026-10/2026-10-22.jsonl": {
       "sha256": "164237a856d7503b2dcc7c384ecc289661252645ab00c347ed5ff14c45bc7c31",
@@ -992,9 +992,9 @@
       "lines": 1488
     },
     "1/gauge-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "00c50eb54a20c38e140dec1ff22b2b677b2dcf6a74a6f435ec4b7e42116516f4",
-      "bytes": 906225,
-      "lines": 930
+      "sha256": "b1bd5d4939d296e3e12c31996867caf1f90de21333106765f502da49fdd43a78",
+      "bytes": 966650,
+      "lines": 992
     },
     "1/incentive-program/2026-10/2026-10-22.jsonl": {
       "sha256": "40c991615a7867729a85fc61440f1f032845e62e2475b762176f3598308f93bb",
@@ -1252,9 +1252,9 @@
       "lines": 24
     },
     "1/leaf-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "c1a7f43f374ae9bcce96403e1fe2886bb68a8329d790debe3952d1a2d1b0e083",
-      "bytes": 11880,
-      "lines": 15
+      "sha256": "cd0c76677884ecf852ccb15cfd86b9341e4f5143bee9d1fe24e51a768640d378",
+      "bytes": 12672,
+      "lines": 16
     },
     "1/pool-state/2026-10/2026-10-24.jsonl": {
       "sha256": "1e9f926c3ef8833f37269994f0a2f1eebc2c4bbda691aabfc4b0e7c5b9045736",
@@ -1482,9 +1482,9 @@
       "lines": 1488
     },
     "1/pool-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "e4cbe03bccc9fa0c69641e6dc2cf6a3eae9f25388e796eb4f782b333b72fb151",
-      "bytes": 727601,
-      "lines": 930
+      "sha256": "89d6752dd896c547f6e3b8d9d5068e7b2fefff882a629abf57c54e630f194fd4",
+      "bytes": 776106,
+      "lines": 992
     },
     "1/token-leaf-state/2026-10/2026-10-22.jsonl": {
       "sha256": "9fabfe9df5b2ee264075a4f5125a9778bdd03296b431716274127a204fc7eb3e",
@@ -2002,9 +2002,9 @@
       "lines": 82
     },
     "10/allocation-change/2026-12/2026-12-11.jsonl": {
-      "sha256": "715fcd24d3ebec39e094e26a8ca0f5664bfb18ac86282fc87b45541e947b166c",
-      "bytes": 7813,
-      "lines": 28
+      "sha256": "e2676ed4dc387e12bbd0fec35248ee3a3fa7f7a7d5b7ed2b42c658a8229065a3",
+      "bytes": 8099,
+      "lines": 29
     },
     "10/cl-liquidity/2026-10/2026-10-26.jsonl": {
       "sha256": "883e697b22273e54a97649084a1d27824eb1341bda94374ed9d992211714d6c8",
@@ -2227,9 +2227,9 @@
       "lines": 624
     },
     "10/cl-liquidity/2026-12/2026-12-11.jsonl": {
-      "sha256": "e38de0e9f156e074336ce99e529ec07f84adef6cf0c7f5f3d341842ee7e19549",
-      "bytes": 128294,
-      "lines": 390
+      "sha256": "977d66380fc4c35ddde3185bf9be8c1a7d89ca22c798c0d5afce38610dce3a53",
+      "bytes": 136842,
+      "lines": 416
     },
     "10/fee-checkpoint/2026-10/2026-10-23.jsonl": {
       "sha256": "554eca2b269123461ce87004dd24024afe6e9b679a1c4bfc9ee5be718d7daf4d",
@@ -2467,9 +2467,9 @@
       "lines": 201
     },
     "10/fee-checkpoint/2026-12/2026-12-11.jsonl": {
-      "sha256": "8484512ad1f43027b9fa8d48d25674b4021c025dc04352c27f8d851033a384b5",
-      "bytes": 28647,
-      "lines": 64
+      "sha256": "6bf65809a6f27757574db12a27a7f21ffb738d127aeaf74debacca2d91fa762f",
+      "bytes": 29978,
+      "lines": 67
     },
     "10/gauge-registry/2026-10/2026-10-22.jsonl": {
       "sha256": "bec182a322ea49af61c6e910f87791fb4311c787c0571b46df52d37628ac9c0d",
@@ -2762,9 +2762,9 @@
       "lines": 768
     },
     "10/gauge-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "dea81579eb6dc56015215564bd43410bc527187402a0341adbc1b6ecad5c9dcc",
-      "bytes": 496264,
-      "lines": 480
+      "sha256": "98bd50eaf49e5f96474c631436873858f0d68eba88a55fd42b27a4ca3933bb52",
+      "bytes": 529399,
+      "lines": 512
     },
     "10/incentive-program/2026-10/2026-10-22.jsonl": {
       "sha256": "c9376b9454e63ed6bffd9496baf1b490501228e25cd0a95d799b686b20d5830c",
@@ -3067,9 +3067,9 @@
       "lines": 24
     },
     "10/leaf-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "31c0251a5b97bb21c16374b278cbac55dd94364516e2875a8ae34c7f019a6916",
-      "bytes": 11895,
-      "lines": 15
+      "sha256": "cb3afe02de0cf6739566a3968acacb923128930240e8e709a6ec7b22d66ac935",
+      "bytes": 12688,
+      "lines": 16
     },
     "10/pool-state/2026-10/2026-10-24.jsonl": {
       "sha256": "98f718c4d0d87b874943721ad0156ee00b65a7eda9780c395137c91ed5dc9756",
@@ -3302,9 +3302,9 @@
       "lines": 768
     },
     "10/pool-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "ff1ffab62b965a98d0b72be13cb8a4ba57338e81e1b49b3a5622a45e072f9665",
-      "bytes": 399093,
-      "lines": 480
+      "sha256": "40559c1a88b907ca1755b7a1582b823efdfd81c3f90907e364b2b9787b5a0c6a",
+      "bytes": 425705,
+      "lines": 512
     },
     "10/token-leaf-state/2026-10/2026-10-22.jsonl": {
       "sha256": "1717a328d0c7ab3c06c9ebf9fa2e9d10e9ce0b843cec70bf723d8bba855873a3",
@@ -3547,9 +3547,9 @@
       "lines": 53
     },
     "10/token-leaf-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "79ff22eb016b2253fc542f0f88a826b1571fb5da333b6bafe0e3f2e352cf5154",
-      "bytes": 5199,
-      "lines": 18
+      "sha256": "0056eba62568aa6a543cdd3881331a268407b376f80a4e9ed1f751419fca4961",
+      "bytes": 5487,
+      "lines": 19
     },
     "10/token-registry/2026-10/2026-10-23.jsonl": {
       "sha256": "119a818e9e5311fdc34e74e714eb203387b0582494bd70f6892e97f5c860192f",
@@ -4027,9 +4027,9 @@
       "lines": 1344
     },
     "42161/cl-liquidity/2026-12/2026-12-11.jsonl": {
-      "sha256": "4d1d5d101229bb202c83d24844b46e2d70932792fbaaffa30041222283c13d00",
-      "bytes": 266550,
-      "lines": 840
+      "sha256": "1d1fb106f63b8faaa67be6b01f818dacdc9052f337018e525462b81c4ca8c61c",
+      "bytes": 284320,
+      "lines": 896
     },
     "42161/fee-checkpoint/2026-10/2026-10-23.jsonl": {
       "sha256": "526039845e9eb5ae3cd46acec134cbfaa4b0a179aa023c643caff25845e53517",
@@ -4552,9 +4552,9 @@
       "lines": 1344
     },
     "42161/gauge-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "54e14195a304fef4c840e6652e68fd7972ad5f7a48cd915e083be293f65b70b3",
-      "bytes": 794505,
-      "lines": 840
+      "sha256": "a821c4d2a8cec1597000289a38eb669699ee56ff72bcdf6ef4bbce72db6da076",
+      "bytes": 847439,
+      "lines": 896
     },
     "42161/incentive-program/2026-10/2026-10-22.jsonl": {
       "sha256": "02e22581a1b1c91b49dac2c319d0bdadc08eec39734a110542b565663342272f",
@@ -4807,9 +4807,9 @@
       "lines": 24
     },
     "42161/leaf-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "cc249c6d9a25b023e13efec06f3fafb7cd452bfc0b3ecf9e8ecaf49cd92cc9cb",
-      "bytes": 11940,
-      "lines": 15
+      "sha256": "6f0141ad6687ac606fe35f8ff5c6cc17338296b061e304d737dd7e09a8ae74ef",
+      "bytes": 12736,
+      "lines": 16
     },
     "42161/pool-state/2026-10/2026-10-24.jsonl": {
       "sha256": "c9a7311dd4e5660fdc471d86ac6187390270745e11463410d0d88bc0cb85722a",
@@ -5037,9 +5037,9 @@
       "lines": 1344
     },
     "42161/pool-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "4acf4db0b3c413f5cf53481b0d8dc8f451cb4db2c16000a4b50e9a16a046e685",
-      "bytes": 654860,
-      "lines": 840
+      "sha256": "710567a89dd348736909301048b08c4bf1e581475f5aeafa9b9aa7c6efd1fc4a",
+      "bytes": 698497,
+      "lines": 896
     },
     "42161/token-leaf-state/2026-10/2026-10-22.jsonl": {
       "sha256": "f5005ed3f61bb0afc3ffd445540614e63e659dfcc55d7d780cf3fcd66cbe8067",
@@ -5542,9 +5542,9 @@
       "lines": 49
     },
     "4663/allocation-change/2026-12/2026-12-11.jsonl": {
-      "sha256": "1d36f37c79770e7ff607829a9e1046be1edfbc6ce44a3cf82dee5cf5d62b9f55",
-      "bytes": 6987,
-      "lines": 25
+      "sha256": "ec1da23b38e0a22cf596853cc436a73b88635bbaae5c267d573f4a6a67d8d4d9",
+      "bytes": 7276,
+      "lines": 26
     },
     "4663/cl-liquidity/2026-10/2026-10-26.jsonl": {
       "sha256": "68b07eb4a8b39b8c5e5efd7d6a73b99f26d5153a4782d2b648c80ac599c2a99f",
@@ -5762,9 +5762,9 @@
       "lines": 2016
     },
     "4663/cl-liquidity/2026-12/2026-12-11.jsonl": {
-      "sha256": "7a1c00afb73b2ba7321d22edb74b5b30d0efdd652ea4e45754796fc68f92494b",
-      "bytes": 416492,
-      "lines": 1260
+      "sha256": "e16e81e61a0950e11e091fc37f1fd44c879320493e704724b18421da0e1257d7",
+      "bytes": 444229,
+      "lines": 1344
     },
     "4663/fee-checkpoint/2026-10/2026-10-23.jsonl": {
       "sha256": "17478500968ba30edf2626dcfee21893f2fb041fe7ed4750a0c24e65b0b42889",
@@ -5997,9 +5997,9 @@
       "lines": 226
     },
     "4663/fee-checkpoint/2026-12/2026-12-11.jsonl": {
-      "sha256": "a6687e4a2648529eed74f4db7c9b7cce4d0ab24662e593624c2486d412f3ab1c",
-      "bytes": 23284,
-      "lines": 51
+      "sha256": "8c3c1dbb6b83679bb0705529de4475eb03f48af8ba87cb760b85e18145b13133",
+      "bytes": 25591,
+      "lines": 56
     },
     "4663/gauge-registry/2026-10/2026-10-22.jsonl": {
       "sha256": "8d1f87b38748a875b7726663601ee8ec6462ceee3bba439c850ccff6406efc78",
@@ -6307,9 +6307,9 @@
       "lines": 2016
     },
     "4663/gauge-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "2feef201efe4292d76b023d832d421b1d829cbe473be47a78a6533cfedb317f2",
-      "bytes": 1266561,
-      "lines": 1260
+      "sha256": "dab14a9c5ac104edfb8b3c17d27d5ee92a056753fecf170863807987f7d868ea",
+      "bytes": 1351044,
+      "lines": 1344
     },
     "4663/incentive-program/2026-10/2026-10-22.jsonl": {
       "sha256": "ad2c782c10f122a523cbc921eb55398750739013095b0b646b0a2cddb168f3b1",
@@ -6557,9 +6557,9 @@
       "lines": 24
     },
     "4663/leaf-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "0b20cee6b3f7928426f44815e03f805a1d2e8636199c8ad4510e9768acb6351f",
-      "bytes": 11925,
-      "lines": 15
+      "sha256": "93e1f788ac964c5b4b746de0e3e0721a06279e24360358237c64290027426732",
+      "bytes": 12720,
+      "lines": 16
     },
     "4663/pool-state/2026-10/2026-10-24.jsonl": {
       "sha256": "db16f44d8d832cb937b5ac011c15f0a7ec554047cbc721719b56babf95dc1869",
@@ -6787,9 +6787,9 @@
       "lines": 2016
     },
     "4663/pool-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "78044df9fb6e4f78c19f8fa8d81f64a6f4663f8c7cb0f8c6a567efa2bc2f4596",
-      "bytes": 1001437,
-      "lines": 1260
+      "sha256": "06a255fbccb9adcd4f949cc62d346a6bfcc6307068790fc6f0ab2b7ed2cba9dd",
+      "bytes": 1068194,
+      "lines": 1344
     },
     "4663/token-leaf-state/2026-10/2026-10-22.jsonl": {
       "sha256": "e099ba1e36c8c0055810186fb269aada318ade065b1a1ea40dd5134e326ce587",
@@ -7027,9 +7027,9 @@
       "lines": 30
     },
     "4663/token-leaf-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "6af90beefc20adc6465a496edd19e71bb96a8d3cf1c513f86f31983a8e0bb7da",
-      "bytes": 4065,
-      "lines": 14
+      "sha256": "71ce6ca9bf4f70030941b5ed5be30863b4e99e0ff26313f1a4d53fac57c3993c",
+      "bytes": 4355,
+      "lines": 15
     },
     "4663/token-registry/2026-10/2026-10-23.jsonl": {
       "sha256": "bf46729ae09c4adf7494f28f79b4f8c9ccddbd4c0792b5584970bb77b9d85db9",
@@ -7537,9 +7537,9 @@
       "lines": 192
     },
     "5042/cl-liquidity/2026-12/2026-12-11.jsonl": {
-      "sha256": "9c23ac427a77f6c90888782e736b7e80d5474e164aab6d8021ed6f813215e306",
-      "bytes": 38563,
-      "lines": 120
+      "sha256": "ad02542646f218d3cab6c7eec41575e646061cb8db4ba14590c3d5389937ae48",
+      "bytes": 41134,
+      "lines": 128
     },
     "5042/fee-checkpoint/2026-10/2026-10-23.jsonl": {
       "sha256": "a486fbdadb60cca42ce6ad89684f91f27a6871951536c9119e1b017a7d6a11fb",
@@ -8062,9 +8062,9 @@
       "lines": 192
     },
     "5042/gauge-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "6ce9bdd320093a66898e8aff037cbfeda1c580617f0beb6bf563b495e36f8962",
-      "bytes": 117298,
-      "lines": 120
+      "sha256": "62afc5b6243241aaee9fffd418d86eaa2abb96b5a1a17b33f1a6e992d850e03e",
+      "bytes": 125114,
+      "lines": 128
     },
     "5042/incentive-program/2026-10/2026-10-22.jsonl": {
       "sha256": "2589eddede6b2f842de6132ee6818ab0020d219106270458682f03283f84e5b5",
@@ -8312,9 +8312,9 @@
       "lines": 24
     },
     "5042/leaf-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "31ecfa631590be759c65e12b48bc438ac7d8eec3cdd05a2af7ef100d0f1aef7a",
-      "bytes": 11895,
-      "lines": 15
+      "sha256": "7f9dc1fb2e9a43ddca0fbb66d4315f4da35f0648ea2768a7f5746b20276d7726",
+      "bytes": 12688,
+      "lines": 16
     },
     "5042/pool-state/2026-10/2026-10-24.jsonl": {
       "sha256": "25625f0430f836ea7a715674f83f7e293b58de65dff944f0cc5e3e86d195701f",
@@ -8547,9 +8547,9 @@
       "lines": 192
     },
     "5042/pool-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "da09e3d52642790d5c418039e975a0a672d2294ede17b8d158c3a07254e065dc",
-      "bytes": 95722,
-      "lines": 120
+      "sha256": "689ead0955a43df0bdbe7a70423f0dae2276ae87d22361e0647e27facb77ded7",
+      "bytes": 102102,
+      "lines": 128
     },
     "5042/token-leaf-state/2026-10/2026-10-22.jsonl": {
       "sha256": "f0a13825a23883fd5f472bf6a1ddfc32ff6e0be6de52c8fc015206341a921b15",
@@ -9267,9 +9267,9 @@
       "lines": 672
     },
     "57073/cl-liquidity/2026-12/2026-12-11.jsonl": {
-      "sha256": "5ed041d8fc5480c10acbe3f0348ae71c603142643575aeca107b8746f7f6b777",
-      "bytes": 130675,
-      "lines": 420
+      "sha256": "dfb14dcdd78c403a3dd59f8a8adfe9cf8838a1bf6e043b2157c58be887b77432",
+      "bytes": 139382,
+      "lines": 448
     },
     "57073/fee-checkpoint/2026-10/2026-10-23.jsonl": {
       "sha256": "a3af73b2b9777fc57d4489aa30b9464dee67190d2bc66c810445572d512af6e6",
@@ -9787,9 +9787,9 @@
       "lines": 672
     },
     "57073/gauge-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "150e93e5377743dfd8b352351d1949414ef918f877547542c95bf1f7ac0bd18a",
-      "bytes": 381544,
-      "lines": 420
+      "sha256": "768558469186c53539ed29dc84d597cc42d9b0ac92210494febc8e2082f5fd2e",
+      "bytes": 406995,
+      "lines": 448
     },
     "57073/leaf-state/2026-10/2026-10-22.jsonl": {
       "sha256": "1158603c516921153cd4e21a5f6aab1f0c076fc487a0caaabf20ec463bbef922",
@@ -10027,9 +10027,9 @@
       "lines": 24
     },
     "57073/leaf-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "b40c37c8b074406a307407ddbc67dc0b0a674e412696b078c4e78a0388fc8cb7",
-      "bytes": 11910,
-      "lines": 15
+      "sha256": "676dc12ae6c39429a2e79b81e112a4539368a3bc220cd68e1c626b926cd424a7",
+      "bytes": 12704,
+      "lines": 16
     },
     "57073/pool-state/2026-10/2026-10-24.jsonl": {
       "sha256": "fd64873577ea777127ee7b3d193581345814b1d29ef1ae7c7a208b6408493dec",
@@ -10257,9 +10257,9 @@
       "lines": 672
     },
     "57073/pool-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "e33a21aa199894cdc25d8525e0271499277b1a9b664f62133748ec82c541857b",
-      "bytes": 310610,
-      "lines": 420
+      "sha256": "0a4887eca029909fadadd0bf393df674ba6fe68a458cfb7be7029ce3dbb98d8f",
+      "bytes": 331317,
+      "lines": 448
     },
     "57073/token-leaf-state/2026-10/2026-10-22.jsonl": {
       "sha256": "5875330131a2ce904711acc09a0e80bf548b8fab32733ae439cee89401c4aaad",
@@ -10762,9 +10762,9 @@
       "lines": 4684
     },
     "8453/allocation-change/2026-12/2026-12-11.jsonl": {
-      "sha256": "ebb40b51d09c74cbc0bb34657b5b1b74c790785ce6fc94da89a2a09f628a0235",
-      "bytes": 754637,
-      "lines": 2720
+      "sha256": "69cd2a517849dd0f4ee727f3c7c817fe55fd6920dcc6c2fdc0715e3de9701622",
+      "bytes": 825100,
+      "lines": 2973
     },
     "8453/cl-liquidity/2026-10/2026-10-26.jsonl": {
       "sha256": "1c73b01ee9e533ace185c11f0eb6527760b50a09484df8bf231154f242e89ced",
@@ -10977,9 +10977,9 @@
       "lines": 6912
     },
     "8453/cl-liquidity/2026-12/2026-12-11.jsonl": {
-      "sha256": "3ff39cff4df306706d020e7cb42363ddc7ad2995eedf45b83b543f9ac45effb1",
-      "bytes": 1427573,
-      "lines": 4320
+      "sha256": "497c4b03c578be84b0b509d21f1b956447aaafeb9768ba988a693c0253f27ae9",
+      "bytes": 1522634,
+      "lines": 4608
     },
     "8453/fee-checkpoint/2026-10/2026-10-23.jsonl": {
       "sha256": "d8469c445f84db29417260ccaa9ddb741e6fc1906dae130a32acf107b2a35ef8",
@@ -11207,9 +11207,9 @@
       "lines": 8239
     },
     "8453/fee-checkpoint/2026-12/2026-12-11.jsonl": {
-      "sha256": "d4d863c29c79f42b1acba7bf5b16e9074c34e56f3b32279cb068a4e850ecac96",
-      "bytes": 1935927,
-      "lines": 4305
+      "sha256": "db1ec94621c9418fea9ac5ac6f83213cda7f1c1284996ac14ce5a61f9b79b001",
+      "bytes": 2101178,
+      "lines": 4672
     },
     "8453/gauge-registry/2026-10/2026-10-22.jsonl": {
       "sha256": "cca908d4f7409dab3ed609346e76072a64fd4a435162e445b95427641c3e8df1",
@@ -11532,9 +11532,9 @@
       "lines": 7728
     },
     "8453/gauge-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "72b4540ad56c9174089208ddbe21ef4202e3b45e350b0dadb0fe5ade8738c272",
-      "bytes": 5027959,
-      "lines": 4830
+      "sha256": "dce551895c00dff67bbc71dcd5ed1c63dec20b8c6e3b150295c9fee40c00f16f",
+      "bytes": 5363015,
+      "lines": 5152
     },
     "8453/incentive-program/2026-10/2026-10-22.jsonl": {
       "sha256": "d6d9b2a8ac71cb0e11614da2d4656b18ebbc59926184d8571bffa9601f20eead",
@@ -11942,9 +11942,9 @@
       "lines": 24
     },
     "8453/leaf-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "b3087c5d40d21f0d66a98bf5989c91d32b693dcd4f03f434dde2afa2e27b3b59",
-      "bytes": 11955,
-      "lines": 15
+      "sha256": "128f8f58e9424ade42fd2a0b8351bc4881cf14efc44fc037ce36bb405d9ff492",
+      "bytes": 12752,
+      "lines": 16
     },
     "8453/migration-state/2026-10/2026-10-22.jsonl": {
       "sha256": "ad0f4ce7d31cfbabd0c07474ea38541ebed472297b6b8f995907cf1e573af76b",
@@ -12177,9 +12177,9 @@
       "lines": 24
     },
     "8453/migration-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "c450b4f130116e49b61cd1707fc8cd902c0a5dcec1b5a7525c54cc5556967b02",
-      "bytes": 6540,
-      "lines": 15
+      "sha256": "d21492b77ae323ab81679dffc7fcb684e878e070c3a6667afd53c81540fdf80d",
+      "bytes": 6976,
+      "lines": 16
     },
     "8453/pool-state/2026-10/2026-10-24.jsonl": {
       "sha256": "e5cd785338ac4ba3eb766946124b39b8409ce8bb963d7790124d54f50fa1d049",
@@ -12402,9 +12402,9 @@
       "lines": 7728
     },
     "8453/pool-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "9c6f57d253f06bdeb98cd9cd6bd610172239115098a995a6658dcb248dccba8a",
-      "bytes": 3955977,
-      "lines": 4830
+      "sha256": "fd89606b0c29d414e9ecb422a0ac0cd138652e01b6742934e5eb155c0a0099c1",
+      "bytes": 4219699,
+      "lines": 5152
     },
     "8453/relay-registry/2026-10/2026-10-23.jsonl": {
       "sha256": "29fd9914e5d43ad0f8652623c0396d85847fbfe0b3e399dfe974857bd0934b03",
@@ -12647,9 +12647,9 @@
       "lines": 24
     },
     "8453/root-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "3f8b031e7c75322cca57d5c7c07f3ac0569fee7db738246aa68d6859f200dfc4",
-      "bytes": 66615,
-      "lines": 15
+      "sha256": "e03a5f6b52ed772cb106ff3f0918b26616a0b414ea787934c84b9bab8620de27",
+      "bytes": 71056,
+      "lines": 16
     },
     "8453/token-leaf-state/2026-10/2026-10-22.jsonl": {
       "sha256": "37464acbb0fed532af4a5a57d2b462f0485aa8893a74c4db2c9a21731e1a4aae",
@@ -12882,9 +12882,9 @@
       "lines": 1114
     },
     "8453/token-leaf-state/2026-12/2026-12-11.jsonl": {
-      "sha256": "2bd1137b4a3a6dff5fb4433de8064cd141b3249b34582b31a760eb7c1db0fccb",
-      "bytes": 186173,
-      "lines": 642
+      "sha256": "d7c2d66995cd9cf5f7743da28d38a543a3711954287f8854a01feb2460348832",
+      "bytes": 204430,
+      "lines": 705
     },
     "8453/token-registry/2026-10/2026-10-23.jsonl": {
       "sha256": "b62e7888e5acab3a895c5765f97da37b83b2915b4f9985ad321cde272842b0a0",
@@ -12993,13 +12993,13 @@
     }
   },
   "cursors": {
-    "1": 1796997600,
-    "10": 1796997600,
-    "4663": 1796997600,
-    "5042": 1796997600,
-    "8453": 1796997600,
-    "42161": 1796997600,
-    "57073": 1796997600
+    "1": 1797001200,
+    "10": 1797001200,
+    "4663": 1797001200,
+    "5042": 1797001200,
+    "8453": 1797001200,
+    "42161": 1797001200,
+    "57073": 1797001200
   },
   "programs": {
     "1": {
@@ -13791,54 +13791,54 @@
   },
   "metricCursors": {
     "1": {
-      "allocation-change": 1796997600,
-      "token-leaf-state": 1796997600,
-      "pool-state": 1796997600,
-      "cl-liquidity": 1796997600,
-      "token-tier": 1796997600
+      "allocation-change": 1797001200,
+      "token-leaf-state": 1797001200,
+      "pool-state": 1797001200,
+      "cl-liquidity": 1797001200,
+      "token-tier": 1797001200
     },
     "10": {
-      "allocation-change": 1796997600,
-      "token-leaf-state": 1796997600,
-      "pool-state": 1796997600,
-      "cl-liquidity": 1796997600,
-      "token-tier": 1796997600
+      "allocation-change": 1797001200,
+      "token-leaf-state": 1797001200,
+      "pool-state": 1797001200,
+      "cl-liquidity": 1797001200,
+      "token-tier": 1797001200
     },
     "4663": {
-      "allocation-change": 1796997600,
-      "token-leaf-state": 1796997600,
-      "pool-state": 1796997600,
-      "cl-liquidity": 1796997600,
-      "token-tier": 1796997600
+      "allocation-change": 1797001200,
+      "token-leaf-state": 1797001200,
+      "pool-state": 1797001200,
+      "cl-liquidity": 1797001200,
+      "token-tier": 1797001200
     },
     "5042": {
-      "allocation-change": 1796997600,
-      "token-leaf-state": 1796997600,
-      "pool-state": 1796997600,
-      "cl-liquidity": 1796997600,
-      "token-tier": 1796997600
+      "allocation-change": 1797001200,
+      "token-leaf-state": 1797001200,
+      "pool-state": 1797001200,
+      "cl-liquidity": 1797001200,
+      "token-tier": 1797001200
     },
     "8453": {
-      "allocation-change": 1796997600,
-      "token-leaf-state": 1796997600,
-      "pool-state": 1796997600,
-      "migration-state": 1796997600,
-      "cl-liquidity": 1796997600,
-      "token-tier": 1796997600
+      "allocation-change": 1797001200,
+      "token-leaf-state": 1797001200,
+      "pool-state": 1797001200,
+      "migration-state": 1797001200,
+      "cl-liquidity": 1797001200,
+      "token-tier": 1797001200
     },
     "42161": {
-      "allocation-change": 1796997600,
-      "token-leaf-state": 1796997600,
-      "pool-state": 1796997600,
-      "cl-liquidity": 1796997600,
-      "token-tier": 1796997600
+      "allocation-change": 1797001200,
+      "token-leaf-state": 1797001200,
+      "pool-state": 1797001200,
+      "cl-liquidity": 1797001200,
+      "token-tier": 1797001200
     },
     "57073": {
-      "allocation-change": 1796997600,
-      "token-leaf-state": 1796997600,
-      "pool-state": 1796997600,
-      "cl-liquidity": 1796997600,
-      "token-tier": 1796997600
+      "allocation-change": 1797001200,
+      "token-leaf-state": 1797001200,
+      "pool-state": 1797001200,
+      "cl-liquidity": 1797001200,
+      "token-tier": 1797001200
     }
   },
   "slopeChanges": {
@@ -17664,10 +17664,10 @@
   },
   "feeCheckpoints": {
     "1": {
-      "0x9f6c3fc350e32ec9a11ac06f9c6852c72115950e": 1172,
-      "0x067af5806d5b736faa54bdee90501a6b96b7f65d": 1702,
+      "0x9f6c3fc350e32ec9a11ac06f9c6852c72115950e": 1173,
+      "0x067af5806d5b736faa54bdee90501a6b96b7f65d": 1703,
       "0xd4bd83d0c4b1f30dc8aec9e61efd7db3421897d2": 449,
-      "0x142cec17a858728fa3419f3452cf3d851a0aa1e6": 1430,
+      "0x142cec17a858728fa3419f3452cf3d851a0aa1e6": 1431,
       "0x96a9bcdd396941a8de29624571a19d78e6b59b3b": 879,
       "0x175c7407d335aead278717ab6dc4f8d1ce0d02c1": 156,
       "0x053be426f7b0d69b2f0d07f58590f3b0c293bd6d": 203,
@@ -17713,11 +17713,11 @@
       "0xb5bbcf7f9cc43ae7470a1c67c6b9ff5b256d6995": 733,
       "0x5068a6aac3ed64b99debb9e56185e11373d27db1": 510,
       "0xf22d3174c84e44750cca548851af836b843d7963": 728,
-      "0x602bcab8a2393c2ce17174d0445cd61cdbf79cf9": 754,
+      "0x602bcab8a2393c2ce17174d0445cd61cdbf79cf9": 755,
       "0xc42718d21714c3c2e303c23fb85f3d6b265c7c19": 16,
       "0x87844dc53b8c375f8a9663e1986346ade93256c0": 139,
-      "0x8159f135ae635b8079a14a334b16cbfc76f7cf81": 822,
-      "0x5fc5b3600c0c9d823f74fb38711c544d8e1e3faa": 961,
+      "0x8159f135ae635b8079a14a334b16cbfc76f7cf81": 823,
+      "0x5fc5b3600c0c9d823f74fb38711c544d8e1e3faa": 962,
       "0xd49e1d42bfb85ef80721addef9d78742b93ec70a": 249,
       "0xb8d2d309561255ea5ff11329c531b032a0a219cd": 169,
       "0x3774ec8a4dcd1852261f4c29b0306fe02cc0b72e": 270,
@@ -17744,14 +17744,14 @@
       "0x11ad97bcb9e41ca58c781a661e731992dd8c0b12": 55
     },
     "4663": {
-      "0x0fd6cc0e3d1a15f39a197e075b92a3e589ee3fcc": 2764,
-      "0x80988ca88790c08dd261617a594ef760f3c42225": 1030,
+      "0x0fd6cc0e3d1a15f39a197e075b92a3e589ee3fcc": 2765,
+      "0x80988ca88790c08dd261617a594ef760f3c42225": 1031,
       "0x2333bffbcd6aa441c2242181a3d346a86f49e199": 329,
       "0xbf2bf02828bd1625516f686b394a3d2a9571908f": 33,
       "0x7dc5f17e263712811610b75ccd1352b1f8628d91": 195,
       "0x80e350f9c6216f9ad317a74e614a78958c427c44": 547,
       "0x1fbd69076a3fd4bbc9f3ea28c99406bc3e1824d4": 498,
-      "0xeb82b71460be96a60bb24144aab9eba7134d174c": 441,
+      "0xeb82b71460be96a60bb24144aab9eba7134d174c": 443,
       "0x253864ea634f18af2e594a0b5a9249c3be953b18": 275,
       "0x12ecaaa91118c806cb3f0da96966f6d83256b1fa": 190,
       "0x5ae34829d2a225329e8bd366708912eaaa099919": 106,
@@ -17805,7 +17805,7 @@
       "0x9a0e727695d1cc16edc568437eedf62d1c87a65c": 23,
       "0xb744b4eedf6d5acbad9158e1e26c61727eb11e5d": 22,
       "0x6da984fb4da3073c263cd0ae4af02c383755d39c": 11,
-      "0x0a832e4a653cb372cf06c1ae3663624f3ed231c9": 252,
+      "0x0a832e4a653cb372cf06c1ae3663624f3ed231c9": 253,
       "0x0e7758a649bae0efb474cae1c18a69fdc2aef309": 29,
       "0xc9b9f1b30703420ca44a672f1f9e696b9216fdcc": 3,
       "0xdee15280f4d82386be95d7c224c546ccfe261e8b": 177,
@@ -17828,166 +17828,166 @@
     "8453": {
       "0x09ad4a8e715a25aa8ac91f6840005a8affcda139": 3603,
       "0xe43e4d06d85abfed8bd998c5df2dcfe272c4e8c9": 4450,
-      "0x3f0d81773baf395ea1d56e0488206cad80bb1e17": 2831,
+      "0x3f0d81773baf395ea1d56e0488206cad80bb1e17": 2833,
       "0xd2d5442d7a63b6b13cbf1f79ec1fe7c592ea8438": 60,
-      "0x6a9916d352ece1e2b63ed007ede983c9f03f3e71": 1395,
+      "0x6a9916d352ece1e2b63ed007ede983c9f03f3e71": 1396,
       "0x31ae396e939f183263d185556426be8315c3b8d5": 602,
       "0xa8d3f0ba97899920932f2d95fdb33a57bb6f116b": 187,
-      "0x005a0149377cc0c441572d823035a0411d0d131b": 1737,
+      "0x005a0149377cc0c441572d823035a0411d0d131b": 1740,
       "0xa3d0e886f069ebe782913657d866c950bd101d74": 62,
       "0xeb7988755a49fa5d20c4f19f90a0b0429d8d8f6b": 89,
       "0xb353ef351dcd92c0b03bbc4fa863107a21e930e8": 65,
       "0x85c8e66fcdd3348752a81ee3f5be97056f9ac0c3": 512,
       "0x06fcfb87726c1c4c4beb7bfbbfdfe0ee2cc7d121": 778,
-      "0x6825a5df377f741650578c9e3ed46984f2dc2723": 1010,
-      "0x801c2bf0c1af095d154765eb25f49d108abd8feb": 265,
+      "0x6825a5df377f741650578c9e3ed46984f2dc2723": 1012,
+      "0x801c2bf0c1af095d154765eb25f49d108abd8feb": 266,
       "0x599733aeec5d0d7ab0170cda3493e6ab5d5d7b08": 272,
       "0xc844474a75071e2990585a5834e8867116f7d207": 7,
       "0x69e1c42824bcf7241b654032d07e4b9a96d1e611": 88,
       "0xd1172292ab7267493c191f82a75058edbb48f0ed": 1045,
       "0x9d3b6d604b7b62407f3e5fece6883626e23923c6": 18,
-      "0xd7df5a2b9c3223c48100b2d34a99b9cee340e7cc": 249,
+      "0xd7df5a2b9c3223c48100b2d34a99b9cee340e7cc": 251,
       "0xe97ff7d4cb2271a32d8f32beee2a62ce371f8697": 514,
       "0xdeed7a73ccfe985609f1f7832c9aa0dd733f541b": 486,
       "0x9bc14d9f505ba3ad634f072b1935e0212c296a73": 66,
-      "0x1085b4f49dc776a04a9467b57c271fe4c157789a": 2582,
+      "0x1085b4f49dc776a04a9467b57c271fe4c157789a": 2584,
       "0xa88d649f22dda3d3123921113ce874573ed151aa": 713,
       "0x6a8a450e2b4674c662bb332f96708242cd781a2a": 3175,
       "0x6504a52e65f1ebdeb297562df368d6df8349ab51": 8,
       "0x2dd902d6bdc85aa40772b8704c6fa6652066abb8": 57,
-      "0x4e7f06c50979d5700f5cf65c89c4241cab53aae3": 339,
-      "0xe13a18e7eb6411e8f761910832e60e0fb845a212": 8291,
-      "0x1aa768ab1195a9586175fd680704da70ab793172": 6725,
-      "0x623de2a4cb208e8498ae888ec1ec805a105fef48": 21504,
-      "0x50936374116ea5ba61770f6a4f341f256665d4b3": 5025,
-      "0x40293b3aa4cda39c16879ed176fe8d4ccaded196": 2733,
+      "0x4e7f06c50979d5700f5cf65c89c4241cab53aae3": 340,
+      "0xe13a18e7eb6411e8f761910832e60e0fb845a212": 8294,
+      "0x1aa768ab1195a9586175fd680704da70ab793172": 6727,
+      "0x623de2a4cb208e8498ae888ec1ec805a105fef48": 21526,
+      "0x50936374116ea5ba61770f6a4f341f256665d4b3": 5026,
+      "0x40293b3aa4cda39c16879ed176fe8d4ccaded196": 2736,
       "0xedbf0ee041574cecded59886cc0d4de2856e51a8": 89,
-      "0x5426e4b968f43ac88e90d1a71c38a148618e1542": 4945,
-      "0x45bf43ecd849c6aedbaa86cae629ebbb392b89a1": 14425,
+      "0x5426e4b968f43ac88e90d1a71c38a148618e1542": 4947,
+      "0x45bf43ecd849c6aedbaa86cae629ebbb392b89a1": 14438,
       "0x73e8fb47d9d6df4d102588d45be055ba84bcc2dd": 139,
-      "0x76ee14bf2a644feab94828d7b804e331eb479d19": 10144,
-      "0xdb23a1d51be45df0940e1402bae1c340175932ea": 2127,
+      "0x76ee14bf2a644feab94828d7b804e331eb479d19": 10158,
+      "0xdb23a1d51be45df0940e1402bae1c340175932ea": 2151,
       "0xc41f2e0dbc5956f23a021266356ff85534d79597": 378,
-      "0xf35a9b45e4e9cf25324798e256172db92aea3666": 1797,
-      "0xd54d3290d59d6e1f50848ed3f75783f677dda043": 4419,
+      "0xf35a9b45e4e9cf25324798e256172db92aea3666": 1798,
+      "0xd54d3290d59d6e1f50848ed3f75783f677dda043": 4423,
       "0xa5c85d37a14c82d5710a28dd68e66356bbbe9152": 1870,
-      "0xcf43266e46b0259c26ec9dc1afb6db19fa5c6ac1": 2755,
+      "0xcf43266e46b0259c26ec9dc1afb6db19fa5c6ac1": 2759,
       "0x7cb2aa9d8fc0f7a5e1e59d77844acdba99184547": 5814,
-      "0xb4bf35dec191542e1cf7fb4c2648a6a7f1951c40": 3945,
-      "0x5f2fdf050de1e109f740a19acd80d894c540c3b0": 2847,
-      "0xb4f9417e8b700c65400d28499fae2bf415cce012": 13660,
-      "0x7c59f28948414a1474bac7e1623eebd17b2f07b4": 2638,
-      "0x3300bff3ce45825c84febff1ffe6b5eda76d3f97": 5184,
+      "0xb4bf35dec191542e1cf7fb4c2648a6a7f1951c40": 3948,
+      "0x5f2fdf050de1e109f740a19acd80d894c540c3b0": 2849,
+      "0xb4f9417e8b700c65400d28499fae2bf415cce012": 13672,
+      "0x7c59f28948414a1474bac7e1623eebd17b2f07b4": 2639,
+      "0x3300bff3ce45825c84febff1ffe6b5eda76d3f97": 5185,
       "0x31082555ddcb31b5f82da2b08b566228e84614e4": 57,
-      "0xfecfdb37189cf5ad415b34a34e4efe9d2c52e63f": 12452,
-      "0xcb7144fa56fe545b0a6557874fee773ddcab7e84": 3100,
-      "0x0efaecbc3db1a6ebdabd1641e64ba01c813faf8a": 3141,
-      "0x24589d93932ff5c6f5f9fbfc2c90178daea4472b": 4374,
+      "0xfecfdb37189cf5ad415b34a34e4efe9d2c52e63f": 12469,
+      "0xcb7144fa56fe545b0a6557874fee773ddcab7e84": 3104,
+      "0x0efaecbc3db1a6ebdabd1641e64ba01c813faf8a": 3142,
+      "0x24589d93932ff5c6f5f9fbfc2c90178daea4472b": 4377,
       "0x062cfba14ba7339b6dcce4a379b27b8e23557ea9": 478,
       "0xbe91f4e0b11c629d2534c00c5fd858f2b34989d4": 6998,
-      "0xbe46863020ed49f89e04cf23b0bc05fee2420a11": 4072,
-      "0x1fb3f85f1feaaa55abc540994874f2c1f86b52d1": 1985,
+      "0xbe46863020ed49f89e04cf23b0bc05fee2420a11": 4073,
+      "0x1fb3f85f1feaaa55abc540994874f2c1f86b52d1": 1991,
       "0xc64eb9546032fb2dd372c9c94196afacf2c1d70f": 2508,
       "0x4884919f2026808cc060b3d462062a92a393ca1d": 5130,
       "0xe7a863189ed471ff57ff3c7e80ec5068e1453bd1": 1094,
       "0xaee02ea6d5dd66e301370628d820124a498a4c2d": 312,
-      "0xf1625ae57aaa07825cef6bdf6654eb635851bdee": 1130,
+      "0xf1625ae57aaa07825cef6bdf6654eb635851bdee": 1132,
       "0x4636eca491c272d991ec552418fd12d8baaed4ee": 121,
-      "0xeae4e8a98950c9bfd3409b6b393d728cbe88a88f": 9637,
-      "0x945c6800e53db538afaa1e0bc8937f61dd4276d8": 488,
+      "0xeae4e8a98950c9bfd3409b6b393d728cbe88a88f": 9642,
+      "0x945c6800e53db538afaa1e0bc8937f61dd4276d8": 491,
       "0x48654da89d4f73e65efda616d30eddb107d1718d": 1532,
-      "0xe1717637e87a9e6170caa73a606db66d4a7d45db": 5315,
+      "0xe1717637e87a9e6170caa73a606db66d4a7d45db": 5320,
       "0x1210a244218a52d3b69d9fd75ca56fa46bb3d50e": 106,
       "0x2ec42419cd47581d6f8f05f8bfd6b4a0c9b8479e": 219,
-      "0x380d8559d6e661cc5218964b8d13b9b9edc5fbe5": 3404,
+      "0x380d8559d6e661cc5218964b8d13b9b9edc5fbe5": 3407,
       "0x03083fe7831aec75839b28932b065bbd74dce6f6": 5418,
-      "0x262b12f6b39b4a1bea64fd7474fcfb8648c20176": 3606,
-      "0x1550c95a4033988a9b944f31f040bccc6016a9dc": 2268,
-      "0x29d500281f4416994ad4d27529d75c058717ceb2": 1511,
-      "0xb460ef2f1d90797be725d7ff11c988d049043b85": 1121,
-      "0x95353c63852e85402eb93a73f7076d3e3d83f027": 5995,
-      "0x8cc8d66eb5f1ff017a02b2aa27e0f385a941df83": 856,
+      "0x262b12f6b39b4a1bea64fd7474fcfb8648c20176": 3608,
+      "0x1550c95a4033988a9b944f31f040bccc6016a9dc": 2270,
+      "0x29d500281f4416994ad4d27529d75c058717ceb2": 1512,
+      "0xb460ef2f1d90797be725d7ff11c988d049043b85": 1122,
+      "0x95353c63852e85402eb93a73f7076d3e3d83f027": 6005,
+      "0x8cc8d66eb5f1ff017a02b2aa27e0f385a941df83": 857,
       "0xad101d2d1a02a6a6f0eabc7fa6a98f0cb7bd5b08": 2196,
       "0x8877522049675d2f504652a6aceb68860439190a": 2723,
       "0x637e82909000b83081fe8f77afb0ea87c46fc71f": 1023,
-      "0x7b80b53c8528aa775a49694dfe7fcd6e595ba019": 1257,
-      "0xd7a330f4d2649cb2d07e3815cf5f7bb0012eb4c9": 1256,
-      "0x7731193d889d0a731d3f289f79bf764faf0038af": 5293,
+      "0x7b80b53c8528aa775a49694dfe7fcd6e595ba019": 1258,
+      "0xd7a330f4d2649cb2d07e3815cf5f7bb0012eb4c9": 1257,
+      "0x7731193d889d0a731d3f289f79bf764faf0038af": 5297,
       "0x1067337988d2e7a2aacaf2a9d6c21ff7932af8fc": 58,
       "0x978fa2a33fea1ed3069e97db45d862b7a99e7991": 122,
       "0x77dbf05805e6d4de499de944323bd10f33678997": 631,
-      "0x272c6f180f8871c1324e12e2a7c68e3ab861bf4e": 3372,
-      "0x6f2df205f826752eafbfdfec66e5f24e585c20a1": 2440,
+      "0x272c6f180f8871c1324e12e2a7c68e3ab861bf4e": 3373,
+      "0x6f2df205f826752eafbfdfec66e5f24e585c20a1": 2441,
       "0xfd113ffc572872a1f298876ba6b66337fe76fc83": 746,
-      "0x4e99959817ddbc80e1b2ec42b35df99ee796c3c3": 634,
+      "0x4e99959817ddbc80e1b2ec42b35df99ee796c3c3": 636,
       "0xcf816ce0e5bb63df34a7890a74f3bedc873eb4c7": 2238,
-      "0xb629a10bb3ca31596b9a6ebabd4f3a755868530b": 4064,
-      "0xf5e44f7cbd2c425901346b749ba9b9c1ab7c0884": 2538,
-      "0xf2b98f3d6331a6115b7a87285577f4f655eca75a": 208,
-      "0x1588e15fd8ebe7a06bd00e9670530699909cd679": 1477,
-      "0x39686eb0f6d6abb4e55297427687b13d256fae26": 5390,
-      "0x54c0e1987313a86f8b859b4058b60d99cac12db9": 3079,
+      "0xb629a10bb3ca31596b9a6ebabd4f3a755868530b": 4067,
+      "0xf5e44f7cbd2c425901346b749ba9b9c1ab7c0884": 2546,
+      "0xf2b98f3d6331a6115b7a87285577f4f655eca75a": 210,
+      "0x1588e15fd8ebe7a06bd00e9670530699909cd679": 1478,
+      "0x39686eb0f6d6abb4e55297427687b13d256fae26": 5394,
+      "0x54c0e1987313a86f8b859b4058b60d99cac12db9": 3092,
       "0xbe4c1b29baadd3f7f5a12f1c45333cdd737e5d95": 1519,
-      "0xeaa879183dc9b9955299d19d01e36a034a9324b7": 672,
-      "0xf56b5fede125344482e5398a6b9683eeac5ecdbc": 5403,
-      "0x716f912dc08b800db659da250e5c67c50376a99c": 1494,
+      "0xeaa879183dc9b9955299d19d01e36a034a9324b7": 673,
+      "0xf56b5fede125344482e5398a6b9683eeac5ecdbc": 5404,
+      "0x716f912dc08b800db659da250e5c67c50376a99c": 1495,
       "0x2e653a478a251a442be9db58e203f706b1eab15a": 25,
       "0xb1b7c184ec9cce81b5c846b5b0e3d4ab13439e4a": 254,
       "0x8618f1eeb8a85c9a6c7fa8e911753628425eb43e": 255,
-      "0x41d0eda88d5c18ca26b3984240065fb28880f53d": 1605,
+      "0x41d0eda88d5c18ca26b3984240065fb28880f53d": 1606,
       "0xca5ede437b5d9e34045ab732eaeaff134f46f648": 179,
-      "0xebbd54697306d6ccfa4e006273998d96cb27264f": 2230,
+      "0xebbd54697306d6ccfa4e006273998d96cb27264f": 2231,
       "0x31600a9e8de349101181f854265ce8ef029ba559": 551,
       "0x5a071de616320b44357834e8aff698648617c496": 1585,
       "0xa90f063b81a5c8b40eb4b969fa8c26ce75375bc8": 23,
       "0x67a85e9cd046a764c3cafec33ab72a1f85e67a48": 1377,
-      "0xf4a1bd1b7ca9fc696a099104514c524aaf52c82d": 1893,
+      "0xf4a1bd1b7ca9fc696a099104514c524aaf52c82d": 1894,
       "0xbb92773334be0afb3ed51f2b05e27abbccd9ce1c": 414,
-      "0xf7542d06c4f573f7eaa3843da299abea5eb9ecb2": 2910,
-      "0xa9278a4113f5d239e76569fadc9cb71ee19c4451": 2063,
+      "0xf7542d06c4f573f7eaa3843da299abea5eb9ecb2": 2912,
+      "0xa9278a4113f5d239e76569fadc9cb71ee19c4451": 2064,
       "0x42fb752e9cd5f37d121fd2038957fb4ca2e981df": 449,
       "0xe560a7e287fd64f534dca46197b42d6c4b8a59fb": 1312,
-      "0x68dfc0022433ece5392e540c595a466162bb2071": 945,
+      "0x68dfc0022433ece5392e540c595a466162bb2071": 948,
       "0x8542444bb2e15e8a3564a1a0b7bd615c69ea2429": 609,
-      "0x3aff1746fd7c8afe01870a109a576500052ed77d": 3657,
+      "0x3aff1746fd7c8afe01870a109a576500052ed77d": 3660,
       "0xd0870eb1380011aa4aa697d028539719489217c0": 1012,
       "0xa2ee7d4cf5541ff5799da48b470f4c6f60a524d6": 3199,
-      "0x131d361bab7acaed6e194b8ea4ea1faea0215036": 711,
+      "0x131d361bab7acaed6e194b8ea4ea1faea0215036": 712,
       "0x7c459b8605987714b7ab2023d3a6d82157dcdb95": 1683,
       "0x8905d0468d6932d9002d338d10df9c2f0e499e0b": 158,
       "0xfad87b578cb63ed077cc6b41dac8e63fd9f80161": 644,
       "0x7c8ecb4c0bf9cb65a090d67783b4093a65790de0": 190,
       "0x5904a4b1f933b8c150d496c6cc6373b708665145": 61,
-      "0x8425b338a3cc209e1238b68ba53f676b9165c441": 3195,
+      "0x8425b338a3cc209e1238b68ba53f676b9165c441": 3196,
       "0x6974f264a9487576b581ac3000cd12512488774b": 726,
       "0xfc8174fecc442764588223475c137e408b492853": 419,
       "0xe793cf9fb174d5a21cd118a48576fce48fe270ff": 1586,
-      "0x71446a79732dcbebab3cacca802e6f35eee5c583": 1127,
+      "0x71446a79732dcbebab3cacca802e6f35eee5c583": 1128,
       "0x10e6f5591dd7c5590516094324dfd0d2c5b731d0": 166,
       "0x7da56e6f877e123b86fb64bce0f594ed93c37aeb": 1349,
-      "0xa29d5edae355c5066ac2ea518cec5b7eba4a630a": 219,
+      "0xa29d5edae355c5066ac2ea518cec5b7eba4a630a": 220,
       "0xf37519b920b3c036ed8b772e028bd541f9c5e955": 1063,
       "0x60aa8d3da6f35a7f740aa076ef8a3746781647f2": 114,
       "0xcd1baca42a50ad2314908d827eeb658f2bca7cf0": 452,
       "0x4c2b434d36d4e9fd6b21bffd7b610ed22b1a15d2": 68,
       "0xfa2603f6f15905aa37acd9498679395098dcdd8f": 298,
-      "0xf4c0b2ecb1467fced4e679da10ddb31423783e86": 4706,
+      "0xf4c0b2ecb1467fced4e679da10ddb31423783e86": 4715,
       "0x14206d7547fab5fbcec73e28b3424eb8d58812f2": 1067,
       "0xc96abec2de254066c88188eaa2656407288f2ffc": 426,
       "0x2a8185d536526dcd61c0e526f1f48a95392003a0": 1370,
       "0x2732848700e0e5fbea362a92cd59a636e9af2ead": 22,
       "0x8092ba88b5b992b11f05cd37a73ac97582e6c79a": 449,
-      "0xe5b063de13016bfe6081dbc794b0e5a426a499e1": 983,
-      "0x32329ae674f1cccdbacd2cf10bb46d37f5be7d09": 1012,
+      "0xe5b063de13016bfe6081dbc794b0e5a426a499e1": 984,
+      "0x32329ae674f1cccdbacd2cf10bb46d37f5be7d09": 1013,
       "0xf9e6d82f19cd0981e71fe7a827b6bedadf471c24": 592,
       "0x8f30aa5055935517fd892d4b1dcd83daa0529ee7": 347,
-      "0x2a71229486d3518ba3370063b3f3bde72402ce3f": 600,
+      "0x2a71229486d3518ba3370063b3f3bde72402ce3f": 601,
       "0xd05cf1b5be0d621ff92a34b4b4c9393fa3d017f8": 191,
-      "0x9e3f8ea0f11c59a92857dc056834bc39787d4053": 2405,
-      "0xc840b1d5b518f03474cee6196dc5377d5a39da30": 2130,
-      "0xcb2a8c2cfb2a0954718eedbee605811a0352aabf": 3437,
+      "0x9e3f8ea0f11c59a92857dc056834bc39787d4053": 2407,
+      "0xc840b1d5b518f03474cee6196dc5377d5a39da30": 2131,
+      "0xcb2a8c2cfb2a0954718eedbee605811a0352aabf": 3440,
       "0xa6168840208fefd405e50ddcc49be816d164bd17": 187,
-      "0x6dde98ad6008140b7ac2e9a7e6d3efeb08d5c38a": 1149,
+      "0x6dde98ad6008140b7ac2e9a7e6d3efeb08d5c38a": 1151,
       "0x2de071c888167e369511554ff8fcf260584bf2c5": 2544,
       "0xd897cd473cb369d22dc73c2f3ea6096691245777": 554,
       "0xdd2e4fedbabc76c84df238ef0aaa5192fa7a3f77": 254,
@@ -18001,7 +18001,7 @@
       "0xfde80ce523d7b6d9cc0219e83c2d5b2c3e19fcd8": 218,
       "0xf89a6bba75dffd1cd842f19c4ea873e1bc7aa0be": 315,
       "0x141d9102e15c1c93a4ac85a2765cc8bb0cf117d6": 335,
-      "0x4d22c68f996ed9abf0d1bb02ac070462a1b4e40e": 2419,
+      "0x4d22c68f996ed9abf0d1bb02ac070462a1b4e40e": 2420,
       "0x305ac018158d9f005d5fd1cd0e6f4b0fe96fbd67": 293,
       "0x88199c22a468c5972d0db24c01f205fb67dbab27": 115,
       "0x9e8ccf81b9cce7b0c35145fcb290d9bac67afcca": 167,
@@ -18014,13 +18014,13 @@
       "0xe42ea769ee93e6428ab66eaaaf3c4fef3bc3eab1": 262,
       "0xa8171af1c337edd4de1087db7d3a0d1b071ac466": 409,
       "0x523d56007b572f543a1d9377589eba095d1cf41f": 37,
-      "0x79d45147fbd5d2f12643116cf43db47bb05bf1e5": 716,
+      "0x79d45147fbd5d2f12643116cf43db47bb05bf1e5": 717,
       "0xe33a4e9b8c61d85faff3d4a8e16354394c2e466d": 736,
-      "0x7d15e22e769a9e175e81ef531fa92f928bbed9e9": 378,
+      "0x7d15e22e769a9e175e81ef531fa92f928bbed9e9": 380,
       "0x306cd87be0ddbee3ab4599b6130d76cb04943bae": 52,
       "0x80393514ee660a8df8fcfcb928fdaaae9955f146": 752,
       "0xc9114b998da0367772c216e97d7042740851eda3": 174,
-      "0x351dedd326478d6f1fedf6f74daf3694ca92a7ff": 1534,
+      "0x351dedd326478d6f1fedf6f74daf3694ca92a7ff": 1535,
       "0x33e12c09d38b2a55dcac517e5933af440aba1e52": 35,
       "0xf76c6d094cc80a7e2b207e223c9c9e10bf362234": 75,
       "0xd427790e9117f7b2cfdc85972f2a92dda0103905": 211,
@@ -18033,12 +18033,12 @@
       "0x9503d2b3da520437de185f4bfbe84f995cf4a8a7": 665,
       "0x0114a43f2074e35387b97ba559ad9a2c92359ff3": 93,
       "0x5a308bccb95fae702da89a0cd2727b40a4ef3f5a": 333,
-      "0xd077c2db0ca3ffec39421d269e0b9240a408843b": 472,
-      "0xc95c805e1619407c674fef77cbfff3273b5be0a0": 592,
-      "0x60ee4d688c5c36c4e856da519617d9407189c80c": 4128,
+      "0xd077c2db0ca3ffec39421d269e0b9240a408843b": 474,
+      "0xc95c805e1619407c674fef77cbfff3273b5be0a0": 593,
+      "0x60ee4d688c5c36c4e856da519617d9407189c80c": 4140,
       "0x73e15ff38aee4f22a64d0906a9318825ddfded34": 83,
       "0x4f2a12dcf0bd35416c765c3ec7d49833d4429ee5": 47,
-      "0xf8f0d5ffee36e2a68d3ec7fc47d4b5113b7a5257": 2059,
+      "0xf8f0d5ffee36e2a68d3ec7fc47d4b5113b7a5257": 2060,
       "0xe7adbade6102623755354ac969ecb168c81ea718": 69,
       "0xd40a761f8d74b6a6613977a713a4192079bcad5c": 762,
       "0x280bffab953bc0cf469ee7b5902f4f6e220d26d1": 334,
@@ -18047,14 +18047,14 @@
       "0x90669c9364061461d67bbe3f602d9c94aea3f726": 306,
       "0x66272f77a8421955ebf24fe3d085a6abd5f73d9b": 756,
       "0x9dd841e11d20c8fc9346898ea6d7a61f8c26f759": 45,
-      "0xe2056fb27061e81c766341caebff924b3bd356e0": 830,
+      "0xe2056fb27061e81c766341caebff924b3bd356e0": 834,
       "0x5e4b896de537d090cc3477a5af4d673e4c8ca6bd": 73,
       "0x152a28c61e2af987473a8eb22d27b29f4befe7a4": 55,
       "0x04fea4e59421e6af9a1f64b8612666be0b918b8b": 47,
       "0x7af25530a0a1ad2a1b8151e81ffe40fba35896fa": 47,
       "0xbb70e2b67390d4648954f8319c7a403089035da8": 45,
-      "0xb5bcc75e1b309cd55e21ae52f1a536be705edaf8": 1134,
-      "0x595ecff8386128e889ed62949623de056180569b": 766,
+      "0xb5bcc75e1b309cd55e21ae52f1a536be705edaf8": 1139,
+      "0x595ecff8386128e889ed62949623de056180569b": 770,
       "0xd8ec849dc8ed0130a2aa5c476967a454d44af965": 14,
       "0xe373f809daa1aae296ad42e9bc79530339c63bef": 18,
       "0xc0ac021fc7a645db6e0929bd234a37231a9b19e2": 19,
@@ -18068,12 +18068,12 @@
       "0xaa6378b11d44543b9c9e0a345bbd757120b7b87a": 40,
       "0x17e96a7aa92c894af7f129ea51146b802b97c331": 34,
       "0xbb9378dd0adc91fe0b66b69cb2292bb8fecca723": 32,
-      "0x5913dc17eb338ab595155a4c68b0f7b98e95f0a4": 920,
-      "0x6cb99c1762df05d5b5b4bd957d6e83b2949c3302": 953,
+      "0x5913dc17eb338ab595155a4c68b0f7b98e95f0a4": 921,
+      "0x6cb99c1762df05d5b5b4bd957d6e83b2949c3302": 955,
       "0x9b6f2ce6c53dffdcdc55b939511ebe1733c567a0": 134,
       "0x6fbb90e5dda67c652b2271fb797cb13ad7c409c4": 447,
       "0x89adede622ff4852a58275bf731ebb4987326b95": 851,
-      "0x6b3eca62c9442ffb3f5f187ab5531075fc15b3c3": 818,
+      "0x6b3eca62c9442ffb3f5f187ab5531075fc15b3c3": 819,
       "0x0ef5505832483589faf47fa5dfbd85639127cbc5": 153,
       "0xf0081bd591a71d9595bb05432a9109f0452c9a06": 86,
       "0xc6478c8730b1aa3679750b2c0863f2b44a61dc9d": 26,
@@ -18084,9 +18084,9 @@
       "0xe10dde993156f8421aed70b6b3f6b7cf0ab657b1": 44,
       "0x36fc4c35f8b3cbfd39d1e42a97cc6e4c366155cc": 35,
       "0x3b79bf69621495474c530a84fa78e600bdbdb77d": 9,
-      "0x4be09e159737629b4616ea9184cc2cae9f760816": 433,
+      "0x4be09e159737629b4616ea9184cc2cae9f760816": 439,
       "0xe16326fcaaab359e245518899e667c94b2cf386d": 50,
-      "0xd0397e2bde06a943dd54da05fa73d92ea60bd69b": 1575,
+      "0xd0397e2bde06a943dd54da05fa73d92ea60bd69b": 1577,
       "0x3a640f72e0195a1daef56778f11c709c525e1adf": 66,
       "0x53f0fcff023886a608222cd3631f95262e27a53f": 6,
       "0xf7a6e84b38eaadd26c8a76bfff37d4eb20da3cac": 130,
@@ -18100,25 +18100,25 @@
       "0x27ffc959cb4dc7548572d2395933078fdb7acbad": 610,
       "0x027c13c89722209b60a9351973b7a8e54be0e99b": 419,
       "0x2b6b38a4c2a737dc6aa26b0d204c9305ad3f428c": 1066,
-      "0xb3346580b564d24a8596055fcfcc213a9efc2447": 805,
+      "0xb3346580b564d24a8596055fcfcc213a9efc2447": 806,
       "0x81de00c8f9d19ab159c1ed41c555f5c0e8c9eba4": 2843,
-      "0x3b4553685f094e88c243aca630004c19b4567a7f": 2992,
-      "0xc91f92240d77d3c753b2c439054361ccd7977246": 550,
+      "0x3b4553685f094e88c243aca630004c19b4567a7f": 2994,
+      "0xc91f92240d77d3c753b2c439054361ccd7977246": 551,
       "0x1b856d8347386ae9ae73c950cd082b70f4a35b9b": 705,
       "0x0cb14c7c5c910766740bde567c231db0e533e70a": 387,
       "0xd7efa58b68fcf6ee240e2a804992e2d8343d85ea": 230,
-      "0x3cf75b9179a1afb55c444beba80ef903785ac621": 935,
-      "0x0b62903d561081d227d411206c4f075853a17a25": 251,
+      "0x3cf75b9179a1afb55c444beba80ef903785ac621": 937,
+      "0x0b62903d561081d227d411206c4f075853a17a25": 255,
       "0xc4b6a34881e8065ee9329456ec89f6deee0492bd": 555,
       "0x8a71a496e570e56eac7461a0f1884224115f0b43": 1226,
-      "0xb7bac01797414f9d3e5eaf185d56377257deb550": 985,
+      "0xb7bac01797414f9d3e5eaf185d56377257deb550": 987,
       "0x9fd648926f99a19432e49edb8b4a54bde65a07f9": 868,
-      "0xd30c3b8b3b14dd0462537eec59d11db19e895a8a": 1162,
-      "0x4ad4efa871b9a9d943cd69fd779c4d0230eb021f": 12843,
-      "0x7513e9fda4bb78f3f8c5a9fbd81008bca3642044": 117,
+      "0xd30c3b8b3b14dd0462537eec59d11db19e895a8a": 1163,
+      "0x4ad4efa871b9a9d943cd69fd779c4d0230eb021f": 12844,
+      "0x7513e9fda4bb78f3f8c5a9fbd81008bca3642044": 118,
       "0x7640ecc5790eda660cc491e6ec38f0ee0418c78a": 307,
       "0xc345d2177d8dc930b2133144fd4d8623b4857cf0": 340,
-      "0xee47d721bed55af1472af8b6727feeb771a20dcd": 4574,
+      "0xee47d721bed55af1472af8b6727feeb771a20dcd": 4586,
       "0xd96fab64050cb855b3fd868af00d23c497802fc3": 1542,
       "0x70a0b4f29671bef57fdbc2d13a47e0c37dd1c545": 42,
       "0xba6eb132790b8490dd6262c29689e0669765347c": 113,
@@ -18128,7 +18128,7 @@
       "0x805d4ba8beaaf747af1891ef001012b0b2eaf6f3": 15,
       "0x928d4fa257639e0e0c2a11150118b2e75a5487f6": 5,
       "0x2e3e585ba911e12f5fc434b45708bc3d8124fb3c": 7,
-      "0x5425d79964c2e12138666aa3941a8c0a81681c57": 974,
+      "0x5425d79964c2e12138666aa3941a8c0a81681c57": 975,
       "0x9d81d9ae9ab0703c678ee34d65390230aa8ce5a0": 7,
       "0x850750bdc0e0d667d8c3a2320ec58a3325078e81": 7,
       "0x39889af6ae8e0ce64ff73bb5afd88f0ff767d775": 134,
@@ -18138,15 +18138,15 @@
       "0x5f313ae4c55c081588b298b35c05040e12bb18dc": 5,
       "0xfee740822264cf36e4e7b5c039c1f8aebfa8b587": 76,
       "0xeeb3ca51d05edd037489fe5f45e756b42bbeb652": 4282,
-      "0x585a21d3ee220afff92953360911ad948df0e478": 444,
-      "0xcc4f8a5767e5343f138490f03642b5ec402176b8": 5585,
+      "0x585a21d3ee220afff92953360911ad948df0e478": 445,
+      "0xcc4f8a5767e5343f138490f03642b5ec402176b8": 5593,
       "0x8769b054dbb9fd67a0bae7096848d34b6b2c59fc": 86,
       "0xff71d6186e95b53e308c38fdbcf06fed80401e70": 48,
       "0xb36bba58f5e9a5eac85ede756328a93ad2adb27c": 222,
       "0x700e858d36f908a4598e3edba7714a37eae8bf5c": 492,
       "0x38f11fcff2e7145646b2f9c93341fded73851857": 36,
       "0x0c000c472523d56aeef3b6e97e45dd603752bef2": 45,
-      "0x60540e428ecc14003ee723ea0a734f935e0e27b2": 9
+      "0x60540e428ecc14003ee723ea0a734f935e0e27b2": 20
     },
     "42161": {
       "0x97ce25c7a6662f682bd60e6dcd1b492d6520cb40": 322,
