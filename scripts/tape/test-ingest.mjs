@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TapeStore, TapeStoreError, recordPath } from "./store.mjs";
-import { planGaps } from "./gaps.mjs";
+import { beyondFloor, isStateGone, readOrGap } from "./gaps.mjs";
 import { loadChains } from "./registry-lib.mjs";
 
 const HOUR = 3600;
@@ -44,11 +44,8 @@ function sparse(root, now, months) {
 }
 const named = (fn, code) => assert.throws(fn, (e) => e instanceof TapeStoreError && e.code === code, `expected ${code}`);
 let passed = 0;
-const t = (name, fn) => {
-  fn();
-  passed++;
-  console.log(`ok  ${name}`);
-};
+const queue = [];
+const t = (name, fn) => queue.push([name, fn]);
 
 // 1. the 1st of every month, 2026-11 to 2028-03 (the leap day is inside): a checkout of three months opens and appends
 t("every month start 2026-11..2028-03: a three-month checkout opens, audits and appends", () => {
@@ -92,27 +89,77 @@ t("verify:false opens with an old file corrupted; audit() names it; an append of
   rmSync(root, { recursive: true });
 });
 
-// 3. a 40-day stall: hours past the RPC reach become one gap record each, once
-t("40-day stall: one gap per unreadable hour, the next run starts at the reach and records none again", () => {
+// 3. a 40-day stall: a gap only after a read failed with "state gone"; the 48 h constant alone never makes one
+t("40-day stall: the RPC still serving old hours records no gap; one gap per hour whose read failed", async () => {
   const root = tmp();
   const cursor = utc("2027-03-01") + 4 * HOUR;
   const store = build(root, cursor - 3 * DAY, cursor - (cursor % DAY));
   const c0 = store.cursor(chainId);
   const lastComplete = c0 + 40 * DAY;
-  const plan = planGaps(c0, lastComplete, 48);
-  assert.ok(plan);
-  const n = store.recordGaps(chainId, plan.from, plan.to, "beyond-rpc-reach", ["token-leaf-state"]);
-  assert.equal(n, (plan.to - plan.from) / HOUR + 1);
-  assert.equal(n, 40 * 24 - 48); // the 48 newest hours stay readable
-  assert.equal(plan.resume, lastComplete - 47 * HOUR);
-  assert.equal(store.cursor(chainId), plan.resume - HOUR);
-  assert.equal(new Set(store.gaps(chainId).map((g) => g.bucket)).size, n); // one each
-  const again = new TapeStore(root); // survives a reopen with the audit
-  assert.equal(again.gaps(chainId).length, n);
-  assert.equal(planGaps(again.cursor(chainId), lastComplete, 48), null); // never retried
-  named(() => again.recordGaps(chainId, plan.from, plan.to, "x"), "gap-overlap");
-  assert.equal(planGaps(c0, c0 + 10 * HOUR, 48), null); // a short stall is not a gap
-  assert.equal(planGaps(null, lastComplete, 48), null);
+  const record = (h) => store.recordGaps(chainId, h, h, "beyond-rpc-reach", ["token-leaf-state"]);
+  // the RPC serves everything (run 47882339548 read hours 5-6 days old): no gap, whatever the age
+  for (let h = c0 + HOUR; h < c0 + 30 * HOUR; h += HOUR) {
+    assert.equal(await readOrGap(h, lastComplete, 48, async () => "rows", record), "rows");
+  }
+  assert.equal(store.gaps(chainId).length, 0);
+  // the node lost the state of the first 100 hours: each of them one gap, the rest read
+  const lost = c0 + 100 * HOUR;
+  const state = async (h) => { if (h <= lost) throw Object.assign(new Error("x"), { details: "missing trie node abc (path)" }); return "rows"; };
+  for (let h = c0 + HOUR; h <= c0 + 120 * HOUR; h += HOUR) {
+    const got = await readOrGap(h, lastComplete, 48, () => state(h), record);
+    assert.equal(got, h <= lost ? null : "rows");
+  }
+  assert.equal(store.gaps(chainId).length, 100);
+  assert.equal(new Set(store.gaps(chainId).map((g) => g.bucket)).size, 100); // one each
+  assert.equal(store.cursor(chainId), lost);
+  assert.equal(new TapeStore(root).gaps(chainId).length, 100); // survives a reopen with the audit
+  named(() => store.recordGaps(chainId, c0 + HOUR, c0 + HOUR, "x"), "gap-overlap");
+  // a state-gone failure inside the floor, or a 429 / timeout past it, is an error, never a gap
+  const gone = async () => { throw new Error("missing trie node abc"); };
+  await assert.rejects(() => readOrGap(lastComplete - 5 * HOUR, lastComplete, 48, gone, record), /missing trie node/);
+  // S437: the temporary drpc Robinhood answers are never a gap, however old the hour
+  for (const msg of ["Unknown state", "header not found", "block 123 not found", "Upstream lower height"])
+    await assert.rejects(() => readOrGap(c0 + 200 * HOUR, lastComplete, 48, async () => { throw new Error(msg); }, record), new RegExp(msg));
+  await assert.rejects(() => readOrGap(c0 + 200 * HOUR, lastComplete, 48, async () => { throw new Error("HTTP 429 Too Many Requests"); }, record), /429/);
+  await assert.rejects(() => readOrGap(c0 + 200 * HOUR, lastComplete, 48, async () => { throw new Error("The request timed out"); }, record), /timed out/);
+  assert.equal(store.gaps(chainId).length, 100);
+  assert.ok(beyondFloor(lastComplete - 48 * HOUR, lastComplete, 48) && !beyondFloor(lastComplete - 47 * HOUR, lastComplete, 48));
+  assert.ok(isStateGone({ details: "missing trie node abc" }) && !isStateGone(new Error("429")) && !isStateGone(new Error("Unknown state")));
+  rmSync(root, { recursive: true });
+});
+
+// S432: the audit window is 32 days: a missing file 29-32 days behind the newest cursor is damage, older is not checked out
+t("a missing day file inside 32 days of the newest cursor is a named missing-file; one older is absent, not missing", () => {
+  const now = utc("2027-02-28");
+  const at = (back) => (root) => join(root, "v1", recordPath(chainId, "token-registry", now - back * DAY));
+  for (const back of [29, 30, 31]) {
+    const root = tmp();
+    build(root, now - 60 * DAY, now);
+    rmSync(at(back)(root));
+    named(() => new TapeStore(root), "missing-file");
+    rmSync(root, { recursive: true });
+  }
+  const root = tmp();
+  build(root, now - 60 * DAY, now);
+  rmSync(at(35)(root));
+  new TapeStore(root); // older than the window: opens
+  rmSync(root, { recursive: true });
+});
+
+// S432: a gap moves the chain cursor and the metric cursors, survives a reopen, and the next run resumes after it
+t("gap resume: the cursor and the metric cursors move over the gap; the next run starts the hour after", () => {
+  const root = tmp();
+  const store = build(root, utc("2027-03-01"), utc("2027-03-03"));
+  const c0 = store.cursor(chainId);
+  store.appendMetricHour(chainId, "token-leaf-state", c0, []);
+  store.recordGaps(chainId, c0 + HOUR, c0 + 5 * HOUR, "beyond-rpc-reach", ["token-leaf-state"]);
+  const reopened = new TapeStore(root); // the next run
+  assert.equal(reopened.cursor(chainId), c0 + 5 * HOUR);
+  assert.equal(reopened.metricCursor(chainId, "token-leaf-state"), c0 + 5 * HOUR);
+  assert.deepEqual(reopened.gaps(chainId).map((g) => g.bucket), [1, 2, 3, 4, 5].map((n) => c0 + n * HOUR));
+  const resumeAt = reopened.cursor(chainId) + HOUR; // archive.mjs: `hour = cursor + HOUR`
+  reopened.appendHour(chainId, resumeAt, [rec(resumeAt, 7)], [], []);
+  assert.equal(new TapeStore(root, { readOnly: true }).cursor(chainId), resumeAt);
   rmSync(root, { recursive: true });
 });
 
@@ -167,8 +214,16 @@ t("push conflict: save-data.sh exits non-zero; audit.sh never saves", () => {
   git(join(work, "seed"), "push", "-q", "origin", "HEAD:data");
   const r = spawnSync("sh", [join(here, "save-data.sh")], { cwd: work, encoding: "utf8" });
   assert.notEqual(r.status, 0, "a rejected push must not look like success");
-  const a = spawnSync("sh", [join(here, "audit.sh"), join(work, "no-such-dir")], { cwd: join(here, "..", ".."), encoding: "utf8" });
+  const head = git(join(work, "tape-data"), "rev-parse", "HEAD");
+  const status = git(join(work, "tape-data"), "status", "--porcelain");
+  const remote = git(work, "--git-dir=origin.git", "rev-parse", "data");
+  const a = spawnSync("sh", [join(here, "audit.sh"), join(work, "tape-data")], { cwd: join(here, "..", ".."), encoding: "utf8" });
   assert.notEqual(a.status, 0);
+  // the audit read the data and saved nothing: no commit, no staged or changed file, no push
+  assert.equal(git(join(work, "tape-data"), "rev-parse", "HEAD"), head, "audit.sh made a commit");
+  assert.equal(git(join(work, "tape-data"), "status", "--porcelain"), status, "audit.sh changed the working tree or the index");
+  assert.equal(git(work, "--git-dir=origin.git", "rev-parse", "data"), remote, "audit.sh pushed");
+  assert.ok(!/git[^\n]*\b(commit|push|add|rm)\b/.test(readFileSync(join(here, "audit.sh"), "utf8").replace(/^\s*#.*$/gm, "")), "audit.sh runs a saving git command");
   rmSync(work, { recursive: true });
 });
 
@@ -182,4 +237,26 @@ t("archive-batches.sh saves before it audits and does not exit on an audit failu
   assert.ok(!/verify-archive|verify-exact/.test(sh));
 });
 
+// 7. S433: the derived build opens without the history audit: a missing file or a hash mismatch never stops it
+t("build-derived.mjs runs on a store with a missing old file and a hash-mismatched one", () => {
+  const root = tmp();
+  const now = utc("2027-02-28");
+  build(root, now - 20 * DAY, now);
+  const file = (b) => join(root, "v1", recordPath(chainId, "token-registry", b));
+  const run = () => spawnSync("node", [join(here, "build-derived.mjs"), "--dir", root], { cwd: join(here, "..", ".."), encoding: "utf8" });
+  const clean = run();
+  assert.equal(clean.status, 0, `clean store: ${clean.stderr}`);
+  rmSync(file(now - 20 * DAY));
+  writeFileSync(file(now - 10 * DAY), readFileSync(file(now - 10 * DAY), "utf8").replace("chain", "xhain"));
+  named(() => new TapeStore(root), "missing-file"); // the audit still names both
+  const damaged = run();
+  assert.equal(damaged.status, 0, `missing + mismatched file stopped the derived build: ${damaged.stderr}`);
+  rmSync(root, { recursive: true });
+});
+
+for (const [name, fn] of queue) {
+  await fn();
+  passed++;
+  console.log(`ok  ${name}`);
+}
 console.log(`${passed} ingestion tests passed`);

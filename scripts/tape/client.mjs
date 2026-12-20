@@ -6,7 +6,11 @@ import { rpcsFor } from "./registry-lib.mjs";
 export const MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11";
 
 export function clientFor(chain) {
-  const urls = rpcsFor(chain);
+  return clientForUrls(chain, rpcsFor(chain));
+}
+
+/** A client over the given endpoints only (a single one for a per-endpoint measurement, S425). */
+export function clientForUrls(chain, urls) {
   return createPublicClient({
     chain: defineChain({
       id: chain.chainId,

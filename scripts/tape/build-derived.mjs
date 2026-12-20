@@ -22,7 +22,9 @@ import { chainMobility, globalSeries } from "../../lib/data/aero-v3/tape/global.
 import { emissionBand } from "../../lib/data/aero-v3/tape/emissionBand.mjs";
 import { replayTokenTiers } from "./tiers.mjs";
 import { ALLOC_SHARDS, shardOf, tokenEvents } from "../../lib/data/aero-v3/tape/history.mjs";
+import { checkDerived } from "../../lib/data/aero-v3/tape/derivedSchema.mjs";
 import { archiveHealth } from "../../lib/data/aero-v3/tape/health.mjs";
+import { buildHealth } from "../../lib/data/aero-v3/tape/healthState.mjs";
 import { LP_SERIES_META, LP_SIDE, deriveLpHourly } from "../../lib/data/aero-v3/tape/lpSeries.mjs";
 import { EMISSION_SERIES_META, deriveEmissionHourly } from "../../lib/data/aero-v3/tape/emissionSeries.mjs";
 
@@ -38,7 +40,7 @@ if (!dir) {
   console.error("usage: node scripts/tape/build-derived.mjs --dir <tape-data>");
   process.exit(2);
 }
-const store = new TapeStore(dir, { readOnly: true });
+const store = new TapeStore(dir, { readOnly: true, verify: false }); // reads what is there; the history audit is its own step, it never stops the derived build (S433)
 const out = join(dir, "derived", DERIVED_VERSION);
 const chains = loadChains();
 const rowsOf = (chainId, metrics) =>
@@ -48,9 +50,12 @@ const rowsOf = (chainId, metrics) =>
     .flatMap((f) => readFileSync(join(store.dir, f), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)));
 
 function writeJson(rel, value) {
+  // S424 (DATA-INTEGRITY 9): a file the site could not read is never written, so it is never pushed
+  const text = JSON.stringify(value) + "\n";
+  const bad = checkDerived(rel, JSON.parse(text));
+  if (bad.length) throw new Error(`derived file breaks its schema:\n${bad.slice(0, 8).join("\n")}`);
   const abs = join(out, rel);
   mkdirSync(dirname(abs), { recursive: true });
-  const text = JSON.stringify(value) + "\n";
   if (existsSync(abs) && readFileSync(abs, "utf8") === text) return false;
   writeFileSync(abs, text);
   return true;
@@ -327,6 +332,17 @@ if (process.argv.includes("--prices")) {
     // provider down: tokens keep their previous flags; the state is Frozen for priced views
     index.priceCheck = { ok: false, provider: "defillama", error: String(err.message).slice(0, 200) };
   }
+}
+// S408 (DATA-INTEGRITY 4, 5): health as data, from the manifest, the last run per chain and 28 days of the run log
+{
+  const logDir = join(dir, "state", "all", "runs");
+  const runLines = existsSync(logDir)
+    ? readdirSync(logDir).filter((f) => f.endsWith(".jsonl")).sort().slice(-30).flatMap((f) => readFileSync(join(logDir, f), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)))
+    : [];
+  const cursors = Object.fromEntries(Object.entries(index.chains).map(([id, c]) => [id, c.cursor ?? null]));
+  const reach = Object.fromEntries(Object.keys(index.chains).map((id) => [id, store.readState(Number(id), "reach")]).filter(([, r]) => r));
+  const now = Number(process.env.TAPE_HEALTH_NOW) || Math.floor(Date.now() / 1000);
+  if (writeJson("health.json", buildHealth({ now, cursors, gaps: store.manifest.gaps, status: index.status, runLines, reach }))) written++;
 }
 if (writeJson("index.json", index)) written++;
 console.log(`derived: ${written} files written under ${out}`);

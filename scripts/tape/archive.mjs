@@ -12,7 +12,8 @@ import { clientFor, withRetry } from "./client.mjs";
 import { firstBlockAtOrAfter, safeHead } from "./blocks.mjs";
 import { readHourSnapshot } from "./snapshot.mjs";
 import { TapeStore } from "./store.mjs";
-import { planGaps } from "./gaps.mjs";
+import { beyondFloor, readOrGap } from "./gaps.mjs";
+import { pastMeasuredReach } from "../../lib/data/aero-v3/tape/reach.mjs";
 import { rootStateAbi } from "./abis.mjs";
 import { allocationRows, readLeafAllocations, readLeafTokenStates, readRootTokenChains, tokenStateRows } from "./allocations.mjs";
 import { SCHEMA_VERSION } from "./snapshot.mjs";
@@ -184,13 +185,6 @@ const archiveChain = async (chain) => {
     const lastComplete = Math.min(Math.floor(Number(head.timestamp) / HOUR) * HOUR, Math.floor(Number(rootHead.timestamp) / HOUR) * HOUR);
     const cursor = store.cursor(chain.chainId);
     let hour = cursor === null ? Math.ceil(activation / HOUR) * HOUR : cursor + HOUR;
-    // Item 3: hours older than the RPC reach cannot be read by any run: one gap record each, once, never retried.
-    const gap = planGaps(cursor, lastComplete, RING_HOURS);
-    if (gap) {
-      const n = store.recordGaps(chain.chainId, gap.from, gap.to, "beyond-rpc-reach", lateMetrics.map((m) => m.metric));
-      console.log(`${chain.slug}: ${n} hours beyond the RPC reach recorded as gaps (${new Date(gap.from * 1000).toISOString()} to ${new Date(gap.to * 1000).toISOString()})`);
-      hour = gap.resume;
-    }
     let lo = await client.getBlock({ blockNumber: 0n });
     const programs = store.programs(chain.chainId);
     const gauges = store.gauges(chain.chainId);
@@ -218,11 +212,31 @@ const archiveChain = async (chain) => {
       }
       if (mc < cursor) hour = lastComplete + HOUR; // budget spent: new hours wait for the next run
     }
+    const reach = store.readState(chain.chainId, "reach"); // S425: the daily probe (probe-reach.mjs)
     for (; hour <= lastComplete && written < maxHours && withinBudget(); hour += HOUR) {
-      const block = await withRetry(() => firstBlockAtOrAfter(client, hour, lo, head));
-      const snap = await withRetry(() => readHourSnapshot(client, chain, files, block.number, hour, programs, gauges, feeCps, slopeKeys, relayKeys, tokenKeys));
-      const late = [];
-      for (const m of lateMetrics) late.push({ m, ...(await m.read(store, chain, client, hour, block)) });
+      // S425: an hour older than the smallest age no endpoint served in the last 36 h is never asked for (and is past
+      // the 48 h floor, as for any gap): recorded as a gap at once, so the ring does not retry what the probe proved gone.
+      if (beyondFloor(hour, lastComplete, RING_HOURS) && pastMeasuredReach(hour, Number(head.timestamp), reach)) {
+        if (abandoned) throw new Error("run abandoned: no gap is written after the hard stop");
+        store.recordGaps(chain.chainId, hour, hour, "beyond-rpc-reach", lateMetrics.map((m) => m.metric));
+        console.log(`${chain.slug}: ${new Date(hour * 1000).toISOString()} past the measured reach (${reach.unservedFromHours} h), recorded as a gap`);
+        continue;
+      }
+      // Item 3: an hour past the 48 h floor whose state the node no longer serves is a gap, recorded after the read
+      // failed (never from the constant: the RPC often serves 5-6 days); any other failure ends the chain's run.
+      const read = await readOrGap(hour, lastComplete, RING_HOURS, async () => {
+        const block = await withRetry(() => firstBlockAtOrAfter(client, hour, lo, head));
+        const snap = await withRetry(() => readHourSnapshot(client, chain, files, block.number, hour, programs, gauges, feeCps, slopeKeys, relayKeys, tokenKeys));
+        const late = [];
+        for (const m of lateMetrics) late.push({ m, ...(await m.read(store, chain, client, hour, block)) });
+        return { block, snap, late };
+      }, (h) => {
+        if (abandoned) throw new Error("run abandoned: no gap is written after the hard stop");
+        store.recordGaps(chain.chainId, h, h, "beyond-rpc-reach", lateMetrics.map((m) => m.metric));
+        console.log(`${chain.slug}: ${new Date(h * 1000).toISOString()} no longer served by the RPC, recorded as a gap`);
+      });
+      if (!read) continue;
+      const { block, snap, late } = read;
       if (abandoned) return;
       const records = [snap.leaf, ...snap.registry, ...snap.gauge, ...snap.programs, ...snap.feeCheckpoints, ...snap.slopeChanges, ...snap.relays, ...snap.tokens, ...late.flatMap((x) => x.rows), ...(snap.root ? [snap.root] : [])];
       store.appendHour(chain.chainId, hour, records, snap.programs, snap.registry, snap.feeCheckpoints, lateMetrics.map((m) => m.metric));

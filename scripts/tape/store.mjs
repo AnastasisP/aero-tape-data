@@ -12,9 +12,10 @@ export const STORE_VERSION = "v1";
 /**
  * Day files this recent are always checked out (the workflow takes three calendar months, so at least 59 days on
  * the 1st of any month). The audit requires them; older absent files are not checked out, not missing.
- * 2026-12-01: 32 days against a two-month checkout stopped the archiver for a week.
+ * 32 days stays: against the old two-month checkout (30 days on the 1st) it stopped the archiver for a week from
+ * 2026-12-01; the fix is the three-month checkout, not a shorter window (a missing file 29-32 days old is damage).
  */
-export const SPARSE_DAYS = 28;
+export const SPARSE_DAYS = 32;
 
 /** A failure of the store with a name the run records as its state (never an anonymous throw at start). */
 export class TapeStoreError extends Error {
@@ -58,6 +59,7 @@ export class TapeStore {
     this.manifest.gauges ??= {};
     this.manifest.feeCheckpoints ??= {};
     this.manifest.gaps ??= {};
+    this.manifest.archives ??= {};
     this.repairs = [];
     if (verify) this.audit();
   }
@@ -85,6 +87,15 @@ export class TapeStore {
         this.repairs.push(`${rel}: cut ${buf.length - m.bytes} bytes of an interrupted append`);
       }
     }
+  }
+
+  /**
+   * S409: a closed month packed into a release asset: { asset, sha256, bytes, rawBytes, files }. The month's day files
+   * keep their own hashes in `files`, so archiving never weakens the append-only proof.
+   */
+  recordArchive(key, entry) {
+    this.manifest.archives[key] = entry;
+    this.#writeManifest();
   }
 
   /** Hours recorded as gaps for a chain: [{ bucket, reason }]. */

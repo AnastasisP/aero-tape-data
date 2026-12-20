@@ -7,7 +7,8 @@
       "name": "Base",
       "role": "root",
       "rpcs": [
-        "https://mainnet.base.org"
+        "https://mainnet.base.org",
+        "https://base-rpc.publicnode.com"
       ]
     },
     {
@@ -16,7 +17,8 @@
       "name": "OP Mainnet",
       "role": "leaf",
       "rpcs": [
-        "https://mainnet.optimism.io"
+        "https://mainnet.optimism.io",
+        "https://optimism-rpc.publicnode.com"
       ]
     },
     {
@@ -25,7 +27,8 @@
       "name": "Ethereum",
       "role": "leaf",
       "rpcs": [
-        "https://eth.drpc.org"
+        "https://eth.drpc.org",
+        "https://ethereum-rpc.publicnode.com"
       ]
     },
     {
@@ -45,13 +48,14 @@
       "name": "Ink",
       "role": "leaf",
       "rpcs": [
-        "https://rpc-gel.inkonchain.com"
+        "https://rpc-gel.inkonchain.com",
+        "https://ink-rpc.publicnode.com"
       ]
     },
     {
       "slug": "robinhood",
       "chainId": 4663,
-      "name": "Robinhood Chain",
+      "name": "Robinhood",
       "role": "leaf",
       "rpcs": [
         "https://robinhood.drpc.org"
