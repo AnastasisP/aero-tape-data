@@ -120,6 +120,19 @@ jobs:
         if: contains(join(steps.*.outcome, ','), 'failure')
         run: exit 1
 
+  # The site's answer files, from the derived files just pushed: a run of its own, so its result never reddens the archive.
+  answers:
+    needs: archive
+    if: ${{ !cancelled() && needs.archive.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run api-files.yml -R "$GITHUB_REPOSITORY" --ref main -f publish=true
+
   # GitHub starts scheduled runs late or not at all on this repo (one every 2-5 h observed),
   # so each run dispatches the next one for :17 of the next hour. A dispatch made with
   # GITHUB_TOKEN is allowed to start a run. Only the newest run's pacer dispatches, so
