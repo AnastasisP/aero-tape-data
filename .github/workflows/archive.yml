@@ -20,7 +20,8 @@ permissions:
 jobs:
   archive:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    # 55 cut three runs on 23 Dec 2026 before the derived files were pushed: the Archive step alone took 47 min
+    timeout-minutes: 85
     # on the job, not the workflow: the pacer below must not hold the group while it waits
     concurrency:
       group: archive
@@ -127,7 +128,8 @@ jobs:
     needs: archive
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    # up to 77 min: a run that ends just after the hour waits for :17 of the hour after (75 cut the chain on 22 Dec 2026)
+    timeout-minutes: 90
     permissions:
       actions: write
     steps:

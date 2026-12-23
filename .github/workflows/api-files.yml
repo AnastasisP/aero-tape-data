@@ -1,0 +1,82 @@
+name: api-files
+
+# After each archive run: every answer the site asks for, as a gzipped file on the `api` branch, computed from the
+# `derived` branch. The site reads the files, so a visit costs no server time.
+# The query code is not in this repo: it is read from the private repo aero-tape-query with a read-only deploy key
+# (secret QUERY_DEPLOY_KEY). Only the answers are published. Nothing of that repo may reach a log, an artifact or a cache.
+# Its own workflow: a failure here never touches the archive, and the archive never waits for it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Push the files to the api branch (off = trial: compute, check, publish nothing)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: api-files
+  cancel-in-progress: false
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: derived
+          path: tape-data
+          persist-credentials: false
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: AnastasisP/aero-tape-query
+          ssh-key: ${{ secrets.QUERY_DEPLOY_KEY }}
+          path: query
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+
+      # stderr stays in a file: a crash prints a line of the private code. Only the error's own first line is shown.
+      - name: Compute the answers
+        run: |
+          code=0
+          node --max-old-space-size=12288 query/api-files.mjs --dir tape-data > "$RUNNER_TEMP/report.json" 2> "$RUNNER_TEMP/err.txt" || code=$?
+          rm -rf query
+          cat "$RUNNER_TEMP/report.json"
+          grep -m1 -oE '^([A-Za-z]*Error|FATAL ERROR)[^(]{0,160}' "$RUNNER_TEMP/err.txt" || true
+          echo "exit code $code"
+
+      # A few unread answers are left out (the site asks its server for them). Above 1 in 100, or with anything but
+      # answers in the directory, the files of the hour before stay.
+      - name: Check the answers
+        run: |
+          node -e '
+            const r = JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP + "/report.json", "utf8"));
+            if (!(r.files > 1000) || r.failed > r.files / 100) { console.error("not published: files " + r.files + ", failed " + r.failed); process.exit(1); }
+          '
+          odd=$(find tape-data/api -type f ! -name '*.json.gz' | wc -l)
+          [ "$odd" -eq 0 ] || { echo "not published: $odd files are not answers"; exit 1; }
+          find tape-data/api -name 'index.json.gz' | head -1 | xargs gzip -t
+          du -sh tape-data/api
+
+      - name: Answer files to the `api` branch (one commit, replaced each run)
+        if: ${{ inputs.publish }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/api-branch"
+          mv tape-data/api "$RUNNER_TEMP/api-branch/api"
+          cd "$RUNNER_TEMP/api-branch"
+          git init -q -b api
+          git config user.name "aero-tape-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add api
+          git commit -q -m "api: run ${GITHUB_RUN_ID} (answers from the derived files)"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" api:api
