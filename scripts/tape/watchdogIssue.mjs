@@ -22,6 +22,16 @@ export function shouldRedispatch({ now, lastDispatchAt, stale }) {
   return lastDispatchAt == null || now - lastDispatchAt >= 3600;
 }
 
+// S1254: the hourly answer files (branch `api`) are what pages read. Older than 3 h (or absent) is a problem: the files
+// then lag the archive, or still hold a figure the site's code has since fixed.
+export const API_FILES_MAX_AGE_SECONDS = 3 * 3600;
+export function apiFilesProblem({ now, publishedAt }) {
+  if (!publishedAt) return "The answer files are not published: there is no branch `api`.";
+  const age = now - Math.floor(Date.parse(publishedAt) / 1000);
+  if (age <= API_FILES_MAX_AGE_SECONDS) return null;
+  return `The answer files (branch \`api\`) are ${(age / 3600).toFixed(1)} h old (published ${publishedAt}).`;
+}
+
 // The dead man's switch URL (healthchecks.io): ping on healthy, /fail on a problem, nothing when no URL is set.
 export function heartbeatTarget({ url, healthy }) {
   const base = String(url ?? "").trim().replace(/\/$/, "");

@@ -1,11 +1,12 @@
 // OPS-2 — archive watchdog, separate from the archive job. Opens or updates one GitHub issue when nothing has been
-// saved to `data` for 2 h or the last 2 archive runs on main did not succeed; closes it on recovery.
+// saved to `data` for 2 h, the last 2 archive runs on main did not succeed, or the answer files (branch `api`) are older
+// than 3 h; closes it on recovery.
 //   node scripts/tape/watchdog.mjs [--force-stale] [--force-healthy] [--force-boundary]
 // Needs GH_TOKEN and GITHUB_REPOSITORY; the gh CLI is on every GitHub runner.
 import { execFileSync } from "node:child_process";
 import { checkVisitor } from "../../lib/data/aero-v3/tape/visitorCheck.mjs";
 import { repoSizeProblem } from "../../lib/data/aero-v3/tape/monthArchive.mjs";
-import { planIssue, shouldRedispatch, heartbeatTarget } from "./watchdogIssue.mjs";
+import { planIssue, shouldRedispatch, heartbeatTarget, apiFilesProblem } from "./watchdogIssue.mjs";
 
 const repo = process.env.GITHUB_REPOSITORY ?? "AnastasisP/aero-tape-data";
 const OWNER = process.env.WATCHDOG_OWNER ?? repo.split("/")[0];
@@ -57,6 +58,18 @@ try {
   problems.push(`Reading what a visitor reads failed: ${String(err.message).slice(0, 200)}`);
 }
 if (process.argv.includes("--force-stale")) problems.push("Forced stale state (dry run of the watchdog).");
+// The heartbeat (below) speaks for the archive only: stale answer files open the issue, and must not leave the dead
+// man's switch failing while a later archive failure goes unseen behind it.
+const archiveDown = !process.argv.includes("--force-healthy") && problems.length > 0;
+// S1254: the answer files' own age
+try {
+  const refs = JSON.parse(gh("api", `repos/${repo}/git/matching-refs/heads/api`)).filter((r) => r.ref === "refs/heads/api");
+  const publishedAt = refs.length ? gh("api", `repos/${repo}/git/commits/${refs[0].object.sha}`, "--jq", ".committer.date") : null;
+  const stale = apiFilesProblem({ now, publishedAt });
+  if (stale) problems.push(stale);
+} catch (err) {
+  problems.push(`Reading the age of the answer files failed: ${String(err.message).slice(0, 200)}`);
+}
 const unhealthy = !process.argv.includes("--force-healthy") && problems.length > 0;
 
 // UPL-0: only issues this watchdog labelled are its own; a `uplift` issue or any other survives a healthy run
@@ -85,8 +98,8 @@ if (shouldRedispatch({ now, lastDispatchAt, stale: staleSave })) {
   console.log("re-dispatched archive.yml");
 }
 // S407 (DATA-INTEGRITY 6): the dead man's switch outside GitHub; set TAPE_HEARTBEAT_URL (healthchecks.io) in the data repo
-const ping = heartbeatTarget({ url: process.env.TAPE_HEARTBEAT_URL, healthy: !unhealthy });
+const ping = heartbeatTarget({ url: process.env.TAPE_HEARTBEAT_URL, healthy: !archiveDown });
 if (ping) {
-  try { await fetch(ping, { method: "POST", signal: AbortSignal.timeout(10_000) }); console.log(`pinged ${unhealthy ? "fail" : "ok"}`); }
+  try { await fetch(ping, { method: "POST", signal: AbortSignal.timeout(10_000) }); console.log(`pinged ${archiveDown ? "fail" : "ok"}`); }
   catch (err) { console.log(`heartbeat ping failed: ${String(err.message).slice(0, 100)}`); }
 }

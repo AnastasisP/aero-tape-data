@@ -3,7 +3,7 @@
 // recovery; the heartbeat is pinged only after a healthy check and only when TAPE_HEARTBEAT_URL is set.
 //   node scripts/tape/verify-watchdog-issue.mjs
 import assert from "node:assert/strict";
-import { issueTitle, planIssue, shouldRedispatch, heartbeatTarget } from "./watchdogIssue.mjs";
+import { issueTitle, planIssue, shouldRedispatch, heartbeatTarget, apiFilesProblem } from "./watchdogIssue.mjs";
 
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log(`ok  ${name}`); };
@@ -42,6 +42,12 @@ t("heartbeat: pinged only when healthy and the URL is set; a failure goes to /fa
   assert.equal(heartbeatTarget({ url: "", healthy: true }), null);
   assert.equal(heartbeatTarget({ url: "https://hc-ping.com/abc", healthy: true }), "https://hc-ping.com/abc");
   assert.equal(heartbeatTarget({ url: "https://hc-ping.com/abc/", healthy: false }), "https://hc-ping.com/abc/fail");
+});
+t("S1254: answer files older than 3 h, or no branch at all, are a problem; fresher ones are not", () => {
+  const now = Date.parse("2026-12-23T18:00:00Z") / 1000;
+  assert.equal(apiFilesProblem({ now, publishedAt: "2026-12-23T15:00:00Z" }), null);
+  assert.match(apiFilesProblem({ now, publishedAt: "2026-12-23T13:37:56Z" }), /4\.4 h old/);
+  assert.match(apiFilesProblem({ now, publishedAt: null }), /no branch `api`/);
 });
 t("watchdog.mjs uses the plan: assignee flag, the redispatch call, the ping", () => {
   const src = readFileSync(new URL("./watchdog.mjs", import.meta.url), "utf8");
