@@ -57,7 +57,7 @@ jobs:
           node-version: 20
           cache: npm
 
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
 
       # A52: the verifiers' verdicts of finished runs into the tape's working state (one run behind)
       - name: Verification log
