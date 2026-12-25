@@ -366,7 +366,7 @@ if (process.argv.includes("--prices")) {
   const cursors = Object.fromEntries(Object.entries(index.chains).map(([id, c]) => [id, c.cursor ?? null]));
   const reach = Object.fromEntries(Object.keys(index.chains).map((id) => [id, store.readState(Number(id), "reach")]).filter(([, r]) => r));
   const now = Number(process.env.TAPE_HEALTH_NOW) || Math.floor(Date.now() / 1000);
-  if (writeJson("health.json", buildHealth({ now, cursors, gaps: store.manifest.gaps, status: index.status, runLines, reach }))) written++;
+  if (writeJson("health.json", buildHealth({ now, cursors, gaps: store.manifest.gaps, status: index.status, runLines, reach, firsts: Object.fromEntries(chains.filter((c) => c.firstHour).map((c) => [c.chainId, c.firstHour])) }))) written++;
 }
 if (writeJson("index.json", index)) written++;
 console.log(`derived: ${written} files written under ${out}`);

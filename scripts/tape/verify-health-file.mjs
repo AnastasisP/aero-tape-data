@@ -44,6 +44,16 @@ t("S441: a cursor 10 h behind misses the 7 hours beyond the 3 h allowance", () =
   assert.deepEqual(s10.chains[1].completeness7d, { present: 161, expected: 168, gaps: 0 });
 });
 t("S441: a current chain is 168 of 168", () => assert.deepEqual(buildHealth({ now, cursors: { 1: cur }, status: {} }).chains[1].completeness7d, { present: 168, expected: 168, gaps: 0 }));
+t("S1394: a chain read for 46 hours is 46 of 46 since its first hour, 47 of 47 an hour later, and 168 of 168 once it is a week old", () => {
+  const first = cur - 45 * H;
+  const young = buildHealth({ now, cursors: { 1: cur, 2: cur }, firsts: { 1: first }, status: {} });
+  assert.deepEqual(young.chains[1].completeness7d, { present: 46, expected: 46, gaps: 0, since: first });
+  assert.deepEqual(young.chains[2].completeness7d, { present: 168, expected: 168, gaps: 0 });
+  assert.deepEqual(buildHealth({ now: now + H, cursors: { 1: cur + H }, firsts: { 1: first }, status: {} }).chains[1].completeness7d, { present: 47, expected: 47, gaps: 0, since: first });
+  assert.deepEqual(buildHealth({ now: now + 200 * H, cursors: { 1: cur + 200 * H }, firsts: { 1: first }, status: {} }).chains[1].completeness7d, { present: 168, expected: 168, gaps: 0 });
+  // stopped, and read 10 h later: the 9 hours past the allowance are missing from its own count
+  assert.deepEqual(ageHealth(young, now + 10 * H).chains[1].completeness7d, { present: 46, expected: 55, gaps: 0, since: first });
+});
 t("S441: an old file recounts completeness at read time", () => {
   const ok = buildHealth({ now, cursors: { 1: cur }, status: { 1: { ok: true } } });
   assert.equal(ageHealth(ok, now + 10 * H).chains[1].completeness7d.present, 168 - 9); // lag 12 h, 3 h allowed
