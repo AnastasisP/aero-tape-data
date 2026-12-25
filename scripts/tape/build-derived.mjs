@@ -17,6 +17,7 @@ import { SERIES_META, TIMEFRAMES, aggregate, deriveHourly, serialize } from "../
 import { resolvePoint } from "../../lib/data/aero-v3/tape/points.mjs";
 import { fetchPrices, priceKey } from "./prices.mjs";
 import { clientFor } from "./client.mjs";
+import { readPoolTypes } from "./poolTypes.mjs";
 import { parseAbi } from "viem";
 import { chainMobility, globalSeries } from "../../lib/data/aero-v3/tape/global.mjs";
 import { emissionBand } from "../../lib/data/aero-v3/tape/emissionBand.mjs";
@@ -40,6 +41,10 @@ if (!dir) {
   console.error("usage: node scripts/tape/build-derived.mjs --dir <tape-data>");
   process.exit(2);
 }
+// The last index on disk: what never changes about a pool is read once and carried over from it (the pool's type, below).
+const lastIndex = (() => {
+  try { return JSON.parse(readFileSync(join(dir, "derived", DERIVED_VERSION, "index.json"), "utf8")); } catch { return null; }
+})();
 const store = new TapeStore(dir, { readOnly: true, verify: false }); // reads what is there; the history audit is its own step, it never stops the derived build (S433)
 const out = join(dir, "derived", DERIVED_VERSION);
 const chains = loadChains();
@@ -117,7 +122,9 @@ for (const chain of chains) {
   const lpPool = new Map(lpRows.filter((r) => r.metric === "pool-state").map((r) => [r.gauge, r]));
   for (const [gauge, points] of deriveLpHourly(lpRows)) {
     const r = lpPool.get(gauge);
-    lp[gauge] = { pool: r.pool, poolType: r.poolType, tape: r.tape, firstHour: points[0].bucket, lastHour: points.at(-1).bucket };
+    const known = lastIndex?.chains?.[chain.chainId]?.lp?.[gauge];
+    const type = known?.kind && known.pool === r.pool ? { kind: known.kind, tickSpacing: known.tickSpacing } : {};
+    lp[gauge] = { pool: r.pool, poolType: r.poolType, tape: r.tape, firstHour: points[0].bucket, lastHour: points.at(-1).bucket, ...type };
     for (const tf of Object.keys(TIMEFRAMES)) {
       for (const c of aggregate(points, tf, LP_SERIES_META)) {
         const rel = `${chain.chainId}/lp/${tf}/${new Date(c.bucket * 1000).toISOString().slice(0, PERIOD[tf])}.json`;
@@ -313,6 +320,23 @@ if (process.argv.includes("--prices")) {
       });
     } catch (e) {
       console.error(`${chain.slug}: isListed not read (${String(e).slice(0, 100)})`);
+    }
+  }
+}
+
+// A pool's type tells the pools of one pair apart ("WETH/USDC CL100", operator 2026-12-25). Fixed when the pool is made, so only a
+// pool whose type the last index does not hold is read; one that cannot be read has none yet, and the next run asks again.
+if (process.argv.includes("--prices")) {
+  for (const chain of chains) {
+    const missing = Object.values(index.chains[chain.chainId]?.lp ?? {}).filter((p) => !p.kind);
+    if (!missing.length) continue;
+    try {
+      const { volatilePoolFactory, stablePoolFactory } = loadDeployments().files[`pools-${chain.slug}.json`].addresses;
+      const types = await readPoolTypes(clientFor(chain), missing, { volatile: volatilePoolFactory, stable: stablePoolFactory });
+      missing.forEach((p, i) => { if (types[i]) Object.assign(p, types[i]); });
+      console.log(`${chain.slug}: type read for ${types.filter(Boolean).length} of ${missing.length} pools`);
+    } catch (e) {
+      console.error(`${chain.slug}: pool types not read (${String(e).slice(0, 100)})`);
     }
   }
 }

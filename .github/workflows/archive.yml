@@ -84,7 +84,11 @@ jobs:
         run: echo "sha=$(git -C tape-data rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Derived candles (read by the app and the MCP server)
-        run: node scripts/tape/build-derived.mjs --dir tape-data --prices
+        # What never changes about a pool (its type) is carried over from the last index, so one failed read never drops a name.
+        run: |
+          mkdir -p tape-data/derived/v1
+          curl -sfL --max-time 60 "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/derived/derived/v1/index.json" -o tape-data/derived/v1/index.json || rm -f tape-data/derived/v1/index.json
+          node scripts/tape/build-derived.mjs --dir tape-data --prices
 
       # Derived files are a deterministic rebuild of v1: they live on their own orphan branch,
       # replaced by one commit per run, so they never grow the repo's history (A46).
