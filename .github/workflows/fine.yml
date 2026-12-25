@@ -1,0 +1,104 @@
+name: fine
+
+# Every five minutes: every pool of every chain at the first block at or after the five-minute mark, and the tokens' dollar prices, to
+# the `fine` branch (one commit, replaced). A mark is read at its own block whenever the job runs: a late run delays marks, it loses none.
+# One run reads for 55 minutes and starts the next. The schedule is the fallback: a waiting run starts as soon as this one ends.
+# Apart from the hourly archive: neither waits for the other, and a failure here never touches it.
+
+on:
+  schedule:
+    - cron: "9,39 * * * *"
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Minutes to keep reading"
+        default: "55"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: fine
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: The branch as it stands
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/fine" && cd "$RUNNER_TEMP/fine"
+          git init -q -b fine
+          git config user.name "aero-tape-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code origin refs/heads/fine > /dev/null; then
+            git fetch -q --depth 1 origin fine && git reset -q --hard FETCH_HEAD
+          fi
+
+      # the token is in the branch's own git config for the push; the reader does not get it
+      - name: Read, publish, wait for the next mark
+        env:
+          MINUTES: ${{ inputs.minutes || '55' }}
+        run: |
+          end=$(( $(date +%s) + MINUTES * 60 )); good=0; bad=0
+          publish() { # one commit without history; only what changed is sent
+            ( cd "$RUNNER_TEMP/fine" && git add -A && ! git diff --cached --quiet && \
+              git update-ref -d HEAD && git commit -q -m "fine: $(date -u +%FT%H:%MZ), run ${GITHUB_RUN_ID}" && \
+              git push -q -f origin fine:fine && git reflog expire --expire=now --all ) || echo "nothing new, or not published"
+          }
+          while :; do
+            code=0; node scripts/tape/fine-read.mjs --dir "$RUNNER_TEMP/fine" --max 144 || code=$?
+            if [ "$code" -eq 0 ]; then good=$((good + 1)); else bad=$((bad + 1)); fi
+            publish
+            now=$(date +%s)
+            # a chain still behind (the first run, a long stop) is read on at once
+            behind=$(node -p "Math.max(0, ...Object.values(JSON.parse(require('fs').readFileSync(process.env.RUNNER_TEMP + '/fine/v1/state.json', 'utf8')).chains).map((c) => c.behind || 0))")
+            if [ "$behind" -gt 0 ]; then echo "still $behind marks behind"; [ "$now" -lt "$end" ] && continue; break; fi
+            next=$(( (now / 300 + 1) * 300 + 20 ))
+            [ "$next" -gt "$end" ] && break
+            sleep $(( next - now ))
+          done
+          echo "$good good readings, $bad with a chain that failed"
+          [ "$good" -gt 0 ]
+
+      # a closed day of raw readings leaves the branch only when the release holds it with the same size
+      - name: Closed raw days to the month's release
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd "$RUNNER_TEMP/fine"; today=$(date -u +%F); moved=0
+          [ -d v1/raw ] || exit 0
+          reached=$(node -p "new Date(Math.min(...Object.values(JSON.parse(require('fs').readFileSync('v1/state.json', 'utf8')).chains).map((c) => c.newest || 0)) * 1000).toISOString().slice(0, 10)")
+          for day in $(ls v1/raw/* | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' | sort -u); do
+            [[ "$day" < "$today" && "$day" < "$reached" ]] || continue
+            tag="fine-${day:0:7}"; file="$RUNNER_TEMP/raw-$day.tar"
+            tar -cf "$file" v1/raw/*/"$day"
+            gh release view "$tag" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$tag" -R "$GITHUB_REPOSITORY" --target main --title "Five-minute readings, ${day:0:7}" --notes "One tar per UTC day: what each pool's contracts answered at every five-minute mark (scripts/tape/fine-read.mjs)."
+            gh release upload "$tag" "$file" -R "$GITHUB_REPOSITORY" --clobber
+            size=$(gh release view "$tag" -R "$GITHUB_REPOSITORY" --json assets --jq ".assets[] | select(.name == \"raw-$day.tar\") | .size")
+            if [ "$size" = "$(stat -c %s "$file")" ]; then rm -r v1/raw/*/"$day"; moved=1; echo "$day saved ($size bytes)"; else echo "$day: the release holds ${size:-nothing}, kept on the branch"; fi
+          done
+          if [ "$moved" -eq 1 ]; then git add -A && git update-ref -d HEAD && git commit -q -m "fine: raw days moved to the release" && git push -q -f origin fine:fine; fi
+
+      - name: The next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          waiting=$(gh run list -R "$GITHUB_REPOSITORY" --workflow fine.yml -L 10 --json status,databaseId --jq "[.[] | select(.status != \"completed\" and .databaseId != $GITHUB_RUN_ID)] | length")
+          if [ "$waiting" -gt 0 ]; then echo "one is waiting already"; else gh workflow run fine.yml -R "$GITHUB_REPOSITORY" --ref main && echo "started"; fi

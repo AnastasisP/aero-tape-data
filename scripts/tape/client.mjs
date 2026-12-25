@@ -10,7 +10,7 @@ export function clientFor(chain) {
 }
 
 /** A client over the given endpoints only (a single one for a per-endpoint measurement, S425). */
-export function clientForUrls(chain, urls) {
+export function clientForUrls(chain, urls, transport) {
   return createPublicClient({
     chain: defineChain({
       id: chain.chainId,
@@ -20,7 +20,7 @@ export function clientForUrls(chain, urls) {
       contracts: { multicall3: { address: MULTICALL3 } },
       custom: { blockNumber: chain.blockNumber },
     }),
-    transport: fallback(
+    transport: transport ?? fallback(
       urls.map((u) => http(u, { retryCount: 3, retryDelay: 500, timeout: 30_000 })),
       { retryCount: 1 },
     ),
@@ -58,10 +58,10 @@ const REQUEST_ATTEMPTS = 6;
  * One viem request per chunk (batchSize 0), so every eth_call carries its own check.
  * @returns per call: the result (allowFailure false, a revert throws) or { ok, value }
  */
-async function pinnedMulticall(client, blockNumber, contracts, allowFailure) {
+async function pinnedMulticall(client, blockNumber, contracts, allowFailure, perRequest = CALLS_PER_REQUEST) {
   const pin = await pinFor(client, blockNumber);
   const chunks = [];
-  for (let i = 0; i < contracts.length; i += CALLS_PER_REQUEST) chunks.push(contracts.slice(i, i + CALLS_PER_REQUEST));
+  for (let i = 0; i < contracts.length; i += perRequest) chunks.push(contracts.slice(i, i + perRequest));
   const out = new Array(chunks.length);
   let next = 0;
   const request = async (chunk) => {
@@ -98,8 +98,8 @@ export function multicallAt(client, blockNumber, contracts) {
 }
 
 /** Multicall at a pinned block that keeps going past reverts: [{ ok, value }]. RPC errors still throw. */
-export function softMulticallAt(client, blockNumber, contracts) {
-  return pinnedMulticall(client, blockNumber, contracts, true);
+export function softMulticallAt(client, blockNumber, contracts, perRequest) {
+  return pinnedMulticall(client, blockNumber, contracts, true, perRequest);
 }
 
 const ATTEMPTS = 6;
