@@ -12,7 +12,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildHealth } from "../../lib/data/aero-v3/tape/healthState.mjs";
 import { checkDerived, schemaNameFor } from "../../lib/data/aero-v3/tape/derivedSchema.mjs";
-import { checkVisitor } from "../../lib/data/aero-v3/tape/visitorCheck.mjs";
+import { checkVisitor, unreadChains } from "../../lib/data/aero-v3/tape/visitorCheck.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../dev/fixtures/predeploy-snapshot");
 const argDir = process.argv.indexOf("--dir");
@@ -133,5 +133,11 @@ t("a malformed site answer is named", () => {
   const bad = clone(market);
   bad.totalVotingPower = 12;
   has(checkVisitor({ now: NOW, index, apiMarket: bad }), "totalVotingPower: expected string");
+});
+t("a chain the protocol has and the tape does not read is named, with what is allocated there", () => {
+  const less = clone(index);
+  delete less.chains["57073"];
+  has(unreadChains(less), "Aero runs on chain 57073 and the tape does not read it (");
+  assert.ok(!unreadChains(index).some((p) => p.includes("chain 57073")), "a chain the tape reads is never named");
 });
 console.log(`${n} checks passed`);

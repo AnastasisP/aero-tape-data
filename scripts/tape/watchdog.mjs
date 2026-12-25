@@ -1,10 +1,11 @@
 // OPS-2 — archive watchdog, separate from the archive job. Opens or updates one GitHub issue when nothing has been
 // saved to `data` for 2 h, the last 2 archive runs on main did not succeed, or the answer files (branch `api`) are older
-// than 3 h, or the five-minute readings (branch `fine`) stopped or do not match; closes it on recovery.
+// than 3 h, or the five-minute readings (branch `fine`) stopped or do not match, or Aero runs on a chain the tape does not
+// read; closes it on recovery.
 //   node scripts/tape/watchdog.mjs [--force-stale] [--force-healthy] [--force-boundary]
 // Needs GH_TOKEN and GITHUB_REPOSITORY; the gh CLI is on every GitHub runner.
 import { execFileSync } from "node:child_process";
-import { checkVisitor } from "../../lib/data/aero-v3/tape/visitorCheck.mjs";
+import { checkVisitor, unreadChains } from "../../lib/data/aero-v3/tape/visitorCheck.mjs";
 import { repoSizeProblem } from "../../lib/data/aero-v3/tape/monthArchive.mjs";
 import { planIssue, shouldRedispatch, heartbeatTarget, apiFilesProblem, fineProblem } from "./watchdogIssue.mjs";
 
@@ -44,6 +45,7 @@ const fetchJson = async (url) => {
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   return { json: await res.json() };
 };
+let unread = [];
 try {
   const raw = `https://raw.githubusercontent.com/${repo}/derived/derived/v1`;
   const index = await fetchJson(`${raw}/index.json`);
@@ -51,6 +53,7 @@ try {
   const site = process.env.TAPE_SITE_URL?.replace(/\/$/, "");
   const apiHealth = site ? await fetchJson(`${site}/api/tape?op=health`) : { missing: true };
   const apiMarket = site ? await fetchJson(`${site}/api/tape?op=market`) : { missing: true };
+  unread = index.missing ? [] : unreadChains(index.json);
   if (index.missing) problems.push("The raw derived index.json is not served (404).");
   else problems.push(...checkVisitor({ now, index: index.json, health: health.json ?? null, apiHealth: apiHealth.json ?? null, apiMarket: apiMarket.json ?? null }));
   if (site && (apiHealth.missing || apiMarket.missing)) problems.push(`The site ${site} does not serve /api/tape?op=health or op=market (404).`);
@@ -61,6 +64,7 @@ if (process.argv.includes("--force-stale")) problems.push("Forced stale state (d
 // The heartbeat (below) speaks for the archive only: stale answer files open the issue, and must not leave the dead
 // man's switch failing while a later archive failure goes unseen behind it.
 const archiveDown = !process.argv.includes("--force-healthy") && problems.length > 0;
+problems.push(...unread);
 // S1254: the answer files' own age
 try {
   const refs = JSON.parse(gh("api", `repos/${repo}/git/matching-refs/heads/api`)).filter((r) => r.ref === "refs/heads/api");
