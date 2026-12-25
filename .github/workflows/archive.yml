@@ -20,12 +20,16 @@ permissions:
 jobs:
   archive:
     runs-on: ubuntu-latest
-    # 55 cut three runs on 23 Dec 2026 before the derived files were pushed: the Archive step alone took 47 min
+    # three batches of 10 min (16 at the hard stop) and the candles; a normal run ends in about 12
     timeout-minutes: 85
     # on the job, not the workflow: the pacer below must not hold the group while it waits
     concurrency:
       group: archive
       cancel-in-progress: false
+    outputs:
+      # the data branch before and after this run: the audit checks everything between the two
+      base: ${{ steps.before.outputs.sha }}
+      saved: ${{ steps.after.outputs.sha }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -66,10 +70,18 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/tape/log-verifications.mjs --out tape-data
 
+      - name: Where the data stood before this run
+        id: before
+        run: echo "sha=$(git -C tape-data rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
       - name: Archive
         id: archive
         continue-on-error: true
         run: sh scripts/tape/archive-batches.sh
+
+      - name: Where it stands after
+        id: after
+        run: echo "sha=$(git -C tape-data rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Derived candles (read by the app and the MCP server)
         run: node scripts/tape/build-derived.mjs --dir tape-data --prices
@@ -89,6 +101,74 @@ jobs:
           git add derived
           git commit -q -m "derived: archive run ${GITHUB_RUN_ID} (rebuilt from v1 on the data branch)"
           git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" derived:derived
+
+      # announced after the candles of the hours that were read are published
+      - name: Fail if the archive step failed
+        if: steps.archive.outcome == 'failure'
+        run: exit 1
+
+  # Every check of the data, apart from the job that saves it (DATA-INTEGRITY item 1): a visitor sees the new hour as soon
+  # as it is published, and a check that fails or takes long turns the run red without holding back this hour or the next.
+  audit:
+    needs: archive
+    if: ${{ !cancelled() && needs.archive.outputs.saved != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      # The same three months as the archive job, at the commit it saved, and back to the commit it started from.
+      - name: Months to check out
+        id: months
+        run: |
+          echo "cur=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+          echo "prev=$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m)" >> "$GITHUB_OUTPUT"
+          echo "prev2=$(date -u -d "$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m-01) -1 day" +%Y-%m)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.archive.outputs.saved }}
+          path: tape-data
+          # one commit per batch, three batches at most, and the one before them
+          fetch-depth: 5
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /README.md
+            /v1/manifest.json
+            /state/
+            /v1/*/*/${{ steps.months.outputs.prev2 }}/
+            /v1/*/*/${{ steps.months.outputs.prev }}/
+            /v1/*/*/${{ steps.months.outputs.cur }}/
+
+      # The candles this run published.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: derived
+          path: tape-derived
+          persist-credentials: false
+      - run: mv tape-derived/derived tape-data/derived
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+
+      # The names of these steps are read by log-verifications.mjs (VERIFIER_STEPS): the verdicts shown on /status.
+      - name: Verify (integrity, continuity, append-only since this run began)
+        continue-on-error: true
+        env:
+          BASE: ${{ needs.archive.outputs.base }}
+        run: node scripts/tape/verify-archive.mjs --dir tape-data --offline --base "$BASE"
+
+      - name: Exactness (random points and one whole hour per chain == fresh reads at their blocks)
+        continue-on-error: true
+        run: node scripts/tape/verify-exact.mjs --dir tape-data --sample 50
 
       - name: Idle reconciliation (total = allocated + idle, token by token, newest hour)
         continue-on-error: true
@@ -114,9 +194,8 @@ jobs:
         continue-on-error: true
         run: node scripts/tape/verify-archive.mjs --dir tape-data
 
-      # Every verification above runs after the raw hours are saved and the derived files are pushed, and none of them
-      # stops the next run (DATA-INTEGRITY item 1). They are announced here: the run goes red, the data is already saved.
-      - name: Fail if the archive or an audit step failed
+      # They are announced here: the run goes red, the data is already saved and shown.
+      - name: Fail if a check failed
         if: contains(join(steps.*.outcome, ','), 'failure')
         run: exit 1
 

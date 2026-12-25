@@ -192,8 +192,8 @@ t("faults on the file an append touches end in a named state", () => {
   named(() => new TapeStore(x.root, { readOnly: true }), "tail-past-manifest");
 });
 
-// 5. a push conflict ends save-data.sh in a non-zero exit, and the audit exits non-zero without touching the data
-t("push conflict: save-data.sh exits non-zero; audit.sh never saves", () => {
+// 5. a push conflict ends save-data.sh in a non-zero exit
+t("push conflict: save-data.sh exits non-zero", () => {
   const work = tmp();
   const git = (cwd, ...a) => execFileSync("git", a, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
   git(work, "init", "-q", "--bare", "origin.git");
@@ -214,27 +214,33 @@ t("push conflict: save-data.sh exits non-zero; audit.sh never saves", () => {
   git(join(work, "seed"), "push", "-q", "origin", "HEAD:data");
   const r = spawnSync("sh", [join(here, "save-data.sh")], { cwd: work, encoding: "utf8" });
   assert.notEqual(r.status, 0, "a rejected push must not look like success");
-  const head = git(join(work, "tape-data"), "rev-parse", "HEAD");
-  const status = git(join(work, "tape-data"), "status", "--porcelain");
-  const remote = git(work, "--git-dir=origin.git", "rev-parse", "data");
-  const a = spawnSync("sh", [join(here, "audit.sh"), join(work, "tape-data")], { cwd: join(here, "..", ".."), encoding: "utf8" });
-  assert.notEqual(a.status, 0);
-  // the audit read the data and saved nothing: no commit, no staged or changed file, no push
-  assert.equal(git(join(work, "tape-data"), "rev-parse", "HEAD"), head, "audit.sh made a commit");
-  assert.equal(git(join(work, "tape-data"), "status", "--porcelain"), status, "audit.sh changed the working tree or the index");
-  assert.equal(git(work, "--git-dir=origin.git", "rev-parse", "data"), remote, "audit.sh pushed");
-  assert.ok(!/git[^\n]*\b(commit|push|add|rm)\b/.test(readFileSync(join(here, "audit.sh"), "utf8").replace(/^\s*#.*$/gm, "")), "audit.sh runs a saving git command");
   rmSync(work, { recursive: true });
 });
 
-// 6. the order in the batch script: the save comes before the audit and the audit never stops the run
-t("archive-batches.sh saves before it audits and does not exit on an audit failure", () => {
-  const sh = readFileSync(join(here, "archive-batches.sh"), "utf8");
-  const save = sh.indexOf("sh scripts/tape/save-data.sh");
-  const audit = sh.indexOf("sh scripts/tape/audit.sh");
-  assert.ok(save > 0 && audit > save);
-  assert.ok(!/audit\.sh[^\n]*\|\| exit/.test(sh));
-  assert.ok(!/verify-archive|verify-exact/.test(sh));
+// 6. the batch script reads and saves, nothing else: a slow check once ran inside its clock, so every run counted as a full
+// batch and repeated the checks three times (22 to 25 Dec 2026: 46 min for 2 min of reading, the new hour shown 45 min late)
+function batches({ readSeconds, readExit = 0, saveExit = 0 }) {
+  const work = tmp();
+  mkdirSync(join(work, "scripts", "tape"), { recursive: true });
+  mkdirSync(join(work, "bin"));
+  writeFileSync(join(work, "scripts", "tape", "archive-batches.sh"), readFileSync(join(here, "archive-batches.sh"), "utf8"));
+  writeFileSync(join(work, "scripts", "tape", "save-data.sh"), `echo save >> "${work}/calls"; echo $(( $(cat "${work}/clock") + 5 )) > "${work}/clock"; exit ${saveExit}\n`);
+  // the clock is a file: a read moves it by the seconds asked, a save by five
+  writeFileSync(join(work, "clock"), "1000\n");
+  writeFileSync(join(work, "bin", "date"), `#!/bin/sh\ncat "${work}/clock"\n`, { mode: 0o755 });
+  const waits = readSeconds.join(" ");
+  writeFileSync(join(work, "bin", "node"), `#!/bin/sh\necho read >> "${work}/calls"\nn=$(grep -c read "${work}/calls")\nset -- ${waits}\nshift $(( n - 1 ))\necho $(( $(cat "${work}/clock") + $1 )) > "${work}/clock"\nexit ${readExit}\n`, { mode: 0o755 });
+  const r = spawnSync("sh", ["scripts/tape/archive-batches.sh"], { cwd: work, encoding: "utf8", env: { ...process.env, PATH: `${join(work, "bin")}:${process.env.PATH}` } });
+  const calls = readFileSync(join(work, "calls"), "utf8").trim().split("\n").join(" ");
+  rmSync(work, { recursive: true });
+  return { calls, status: r.status };
+}
+t("archive-batches.sh: a short read is one batch, a full one goes on, and no check runs between a save and the candles", () => {
+  assert.deepEqual(batches({ readSeconds: [120] }), { calls: "read save", status: 0 });
+  assert.deepEqual(batches({ readSeconds: [600, 90] }), { calls: "read save read save", status: 0 });
+  assert.deepEqual(batches({ readSeconds: [600, 600, 600] }), { calls: "read save read save read save", status: 0 });
+  assert.equal(batches({ readSeconds: [120], readExit: 1 }).status, 1, "a failed read is announced after its save");
+  assert.equal(batches({ readSeconds: [600, 90], saveExit: 1 }).calls, "read save", "a failed save ends the run");
 });
 
 // 7. S433: the derived build opens without the history audit: a missing file or a hash mismatch never stops it

@@ -13,4 +13,6 @@ cp "$src"/lib/data/aero-v3/tape/*.mjs "$dest/lib/data/aero-v3/tape/"
 # allocations.mjs imports it (2026-12-20: a missing file here would stop every hourly run)
 cp "$src/lib/format/half-up.mjs" "$dest/lib/format/"
 cp "$src/specs/goal/PREREG-tape-measurement.md" "$dest/PREREG.md"
+# The query code is NOT copied here: this checkout is public. publish-query.sh sends it to the private repo.
+rm -f "$dest/scripts/tape/api-files.mjs" "$dest/scripts/tape/publish-query.sh"
 git -C "$dest" status --short
