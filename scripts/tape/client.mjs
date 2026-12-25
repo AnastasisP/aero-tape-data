@@ -18,7 +18,7 @@ export function clientForUrls(chain, urls, transport) {
       nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
       rpcUrls: { default: { http: urls } },
       contracts: { multicall3: { address: MULTICALL3 } },
-      custom: { blockNumber: chain.blockNumber },
+      custom: { blockNumber: chain.blockNumber, settledAfter: chain.settledAfter },
     }),
     transport: transport ?? fallback(
       urls.map((u) => http(u, { retryCount: 3, retryDelay: 500, timeout: 30_000 })),

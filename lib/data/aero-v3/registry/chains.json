@@ -1,5 +1,5 @@
 {
-  "_comment": "The Aero v3 chains: every chain the root Voter has registered (Voter.chains(); verify-registry.mjs fails on one that is not here). slug = the suffix of the upstream deployment-addresses/<group>-<slug>.json files. chainId verified with eth_chainId on 2026-10-23. rpcs = public endpoints, no key, in fallback order; every one must serve historical state (eth_call at a past block), checked 2026-10-23 at 2h/40h/47h back (Ethereum and Arbitrum again 2026-12-25 at 20 min/24h/45h: the free publicnode and Arbitrum drpc nodes no longer keep it). Override per chain with TAPE_RPC_<SLUG> (comma-separated). blockNumber = what block.number returns inside a call: absent = this chain's block; \"l1\" = the parent chain's block (Arbitrum Nitro, checked 2026-10-26), so pinned reads there check the block timestamp instead (ArbSys.arbBlockNumber is not served at past blocks by drpc Robinhood). firstHour = the first hour the tape reads a chain Aero added after its own activation, never before its contracts stand (Elysium: they stand since 2026-11-07T14:00Z, read from 2026-12-24T00:00Z); absent = read from the activation.",
+  "_comment": "The Aero v3 chains: every chain the root Voter has registered (Voter.chains(); verify-registry.mjs fails on one that is not here). slug = the suffix of the upstream deployment-addresses/<group>-<slug>.json files. chainId verified with eth_chainId on 2026-10-23. rpcs = public endpoints, no key, in fallback order; every one must serve historical state (eth_call at a past block), checked 2026-10-23 at 2h/40h/47h back (Ethereum and Arbitrum again 2026-12-25 at 20 min/24h/45h: the free publicnode and Arbitrum drpc nodes no longer keep it). Override per chain with TAPE_RPC_<SLUG> (comma-separated). blockNumber = what block.number returns inside a call: absent = this chain's block; \"l1\" = the parent chain's block (Arbitrum Nitro, checked 2026-10-26), so pinned reads there check the block timestamp instead (ArbSys.arbBlockNumber is not served at past blocks by drpc Robinhood). firstHour = the first hour the tape reads a chain Aero added after its own activation, never before its contracts stand (Elysium: they stand since 2026-11-07T14:00Z, read from 2026-12-24T00:00Z); absent = read from the activation. settledAfter = seconds after which a block is read where the node's safe tag runs up to an hour late (Elysium sends its blocks to its parent chain, HyperEVM, about once an hour; checked 2026-12-25); absent = the safe tag.",
   "chains": [
     {
       "slug": "base",
@@ -82,7 +82,8 @@
         "https://rpc.elysium.kinetiq.xyz"
       ],
       "blockNumber": "l1",
-      "firstHour": 1798070400
+      "firstHour": 1798070400,
+      "settledAfter": 600
     }
   ]
 }

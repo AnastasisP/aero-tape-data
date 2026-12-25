@@ -3,11 +3,25 @@
 
 /** Head block at the "safe" tag (reorg-resistant), latest as fallback for RPCs without it. */
 export async function safeHead(client) {
+  const age = client.chain?.custom?.settledAfter;
+  if (age) return aged(client, age);
   try {
     return await client.getBlock({ blockTag: "safe" });
   } catch {
     return client.getBlock({ blockTag: "latest" });
   }
+}
+
+/**
+ * A chain that sends its blocks to its parent chain about once an hour (chains.json `settledAfter`, seconds) says "safe" up to an
+ * hour late, so its hours came one or two behind the others. There the newest block of that age is taken: the chain has one
+ * sequencer, and the audit reads a whole random hour again at its block, so a block that changed afterwards is seen.
+ */
+async function aged(client, age) {
+  const safe = await client.getBlock({ blockTag: "safe" }).catch(() => client.getBlock({ blockNumber: 0n }));
+  const latest = await client.getBlock({ blockTag: "latest" });
+  const ts = Number(latest.timestamp) - age;
+  return Number(safe.timestamp) >= ts ? safe : firstBlockAtOrAfter(client, ts, safe, latest);
 }
 
 /**
