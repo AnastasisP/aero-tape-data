@@ -1,7 +1,10 @@
 // The five-minute fee series against the protocol itself: what a real holder's earnedFees() grew by between two marks equals the sum of
 // the five-minute steps times the holder's weight. Fees reach that figure before the rewards contract books them, so a series that
 // counted only booked fees fails here.
-//   node scripts/tape/verify-fine-holders.mjs --dir <checkout of the fine branch> [--pairs 25] [--hours 1.5] [--seed n]
+// Fees that wait to be booked are divided by a supply that decays by the second, so earnedFees() also grows a little when no fee came in.
+// The series leaves that out on purpose (earnedBetween in fine.mjs): it is no revenue. It can be at most what was earned so far times the
+// pool's decay between the marks, and that much is allowed.
+//   node scripts/tape/verify-fine-holders.mjs --dir <checkout of the fine branch> [--pairs 25] [--hours 1.5] [--seed n] [--holding <token id>:<gauge>]
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseAbi } from "viem";
@@ -46,7 +49,9 @@ const [n] = await mc(b.block, [at(votingEscrow, "totalSupply")]);
 const ids = await mc(b.block, Array.from({ length: 160 }, () => at(votingEscrow, "tokenByIndex", [BigInt(Math.floor(rand() * Number(n)))])));
 const onBase = (await mc(b.block, ids.map((id) => at(voter, "allocationChainIds", [id])))).map((c, i) => (c.includes(BigInt(cid)) ? ids[i] : null)).filter((x) => x !== null);
 const lists = await mc(b.block, onBase.map((id) => at(leafVoter, "allocatedGauges", [id])));
-const pairs = onBase.flatMap((id, i) => lists[i].map((g) => ({ id, gauge: g.toLowerCase() }))).filter((p) => gaugesOf[p.gauge] && existsSync(join(base, `${p.gauge}.json`)));
+// a holding named by an earlier failure comes first: the drawn ones change with the supply of positions
+const named = arg("holding", "").split(",").filter(Boolean).map((h) => ({ id: BigInt(h.split(":")[0]), gauge: h.split(":")[1].toLowerCase() }));
+const pairs = [...named, ...onBase.flatMap((id, i) => lists[i].map((g) => ({ id, gauge: g.toLowerCase() })))].filter((p) => gaugesOf[p.gauge] && existsSync(join(base, `${p.gauge}.json`)));
 const reads = (m) => mc(m.block, pairs.flatMap(({ id, gauge }) => { const r = gaugesOf[gauge].rewards; return [at(r, "earnedFees", [id, 1000n]), at(r, "balanceOfNFTAt", [id, BigInt(m.ts)]), at(r, "feeClaimState", [id]), at(r, "userRewardCheckpointIndex", [id])]; }));
 const [A, B] = await Promise.all([reads(a), reads(b)]);
 
@@ -60,15 +65,20 @@ for (const [i, { id, gauge }] of pairs.entries()) {
   const name = `${gauge}.json`, head = readJson(join(base, name));
   const record = joinDays(head, (head.days ?? []).map((d) => join(base, new Date(d * 86400_000).toISOString().slice(0, 10), name)).filter(existsSync).map(readJson));
   const steps = finePoints(marks, record).filter((p) => p.bucket > a.slot * 300 && p.bucket <= b.slot * 300);
-  if (steps.some((p) => !p.feeYield)) continue;
+  if (steps.length < 2 || steps.some((p) => !p.feeYield)) continue;
   compared++;
+  const [first, last] = [steps[0], steps.at(-1)];
+  const decay = steps.slice(1).reduce((s, p) => s + (p.weightFlow ?? 0n), first.weight) - last.weight;
   for (const k of [0, 1]) {
     const token = record.tokens[k], got = steps.reduce((s, p) => s + p.feeYield[token] * (wa + ((wb - wa) * BigInt(p.blockTimestamp - a.ts)) / BigInt(b.ts - a.ts)), 0n) / 10n ** 24n;
     const chain = eb[k] - ea[k], off = got > chain ? got - chain : chain - got;
-    const share = chain === 0n ? (off <= 50n ? 0 : 1) : Number((off * 1_000_000n) / chain) / 1e6;
+    // the decay of all the steps, from what was read of all but the first; 1% for the seconds between marks
+    const waiting = decay > 0n && last.weight > 0n ? (ea[k] * decay * BigInt(steps.length)) / (last.weight * BigInt(steps.length - 1)) : 0n;
+    const over = chain > got && off <= (waiting * 101n) / 100n + 50n ? 0n : off;
+    const share = chain === 0n ? (over <= 50n ? 0 : 1) : Number((over * 1_000_000n) / chain) / 1e6;
     if (off <= 50n) exact++;
-    worst = Math.max(worst, off <= 50n ? 0 : share);
-    if (off > 50n && share > 0.005) wrong.push(`token ${id} gauge ${gauge} ${token}: five-minute steps ${got}, earnedFees ${chain} (${(share * 100).toFixed(2)}%)`);
+    worst = Math.max(worst, over <= 50n ? 0 : share);
+    if (over > 50n && share > 0.005) wrong.push(`token ${id} gauge ${gauge} ${token}: five-minute steps ${got}, earnedFees ${chain} (${(share * 100).toFixed(2)}%)`);
   }
 }
 for (const w of wrong.slice(0, 12)) console.error(`  - ${w}`);
