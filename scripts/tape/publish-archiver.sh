@@ -8,7 +8,7 @@ dest="${1:?usage: publish-archiver.sh <aero-tape-data checkout>}"
 src="$(cd "$(dirname "$0")/../.." && pwd)"
 mkdir -p "$dest/scripts/tape" "$dest/lib/data/aero-v3/registry" "$dest/lib/data/aero-v3/tape" "$dest/lib/format"
 cp "$src"/scripts/tape/*.mjs "$src"/scripts/tape/*.sh "$dest/scripts/tape/"
-cp "$src/lib/data/aero-v3/registry/chains.json" "$src/lib/data/aero-v3/registry/deployments.json" "$dest/lib/data/aero-v3/registry/"
+cp "$src"/lib/data/aero-v3/registry/*.json "$dest/lib/data/aero-v3/registry/"
 cp "$src"/lib/data/aero-v3/tape/*.mjs "$dest/lib/data/aero-v3/tape/"
 # allocations.mjs imports it (2026-12-20: a missing file here would stop every hourly run)
 cp "$src/lib/format/half-up.mjs" "$dest/lib/format/"

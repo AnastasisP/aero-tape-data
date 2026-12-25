@@ -1,13 +1,13 @@
 // The tape archiver (A3). One run = for each chain, every complete hour after the
 // chain's cursor, read at the first block >= that hour, appended to the store.
 //   node scripts/tape/archive.mjs --out <dir> [--max-hours 48] [--chains base,arc]
-// First run starts at Minter.ACTIVATION_TIMESTAMP (read on-chain). A missed run is
+// First run starts at Minter.ACTIVATION_TIMESTAMP (read on-chain), or at the chain's own firstHour (chains.json). A missed run is
 // healed by the next one (archive-state reads at past blocks), up to --max-hours
 // per chain per run. A chain whose RPC fails keeps the hours already written and is
 // recorded as failed in state/all/run.json (data state Frozen); the other chains
 // carry on and the run exits 0. Only a run where every chain fails exits 1
 // (operator 2026-10-23: one chain's RPC must not fail the run).
-import { loadChains, loadDeployments } from "./registry-lib.mjs";
+import { firstHourOf, loadChains, loadDeployments } from "./registry-lib.mjs";
 import { clientFor, withRetry } from "./client.mjs";
 import { firstBlockAtOrAfter, safeHead } from "./blocks.mjs";
 import { readHourSnapshot } from "./snapshot.mjs";
@@ -184,7 +184,8 @@ const archiveChain = async (chain) => {
     // "hi block <root block> is before <hour>" (arc, run 40582972595 at 21:00Z, 2026-10-27)
     const lastComplete = Math.min(Math.floor(Number(head.timestamp) / HOUR) * HOUR, Math.floor(Number(rootHead.timestamp) / HOUR) * HOUR);
     const cursor = store.cursor(chain.chainId);
-    let hour = cursor === null ? Math.ceil(activation / HOUR) * HOUR : cursor + HOUR;
+    const first = firstHourOf(chain, activation);
+    let hour = cursor === null ? first : cursor + HOUR;
     let lo = await client.getBlock({ blockNumber: 0n });
     const programs = store.programs(chain.chainId);
     const gauges = store.gauges(chain.chainId);
@@ -192,7 +193,6 @@ const archiveChain = async (chain) => {
     const slopeKeys = store.slopeChanges(chain.chainId);
     const relayKeys = store.relays(chain.chainId);
     const tokenKeys = store.tokens(chain.chainId);
-    const first = Math.ceil(activation / HOUR) * HOUR;
     // Backfill each late metric for hours the chain already has (its own cursor).
     for (const m of lateMetrics) {
       let mc = store.metricCursor(chain.chainId, m.metric);

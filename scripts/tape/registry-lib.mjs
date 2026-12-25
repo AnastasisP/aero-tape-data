@@ -6,6 +6,8 @@ import { resolve } from "node:path";
 export const REGISTRY_DIR = resolve(process.cwd(), "lib/data/aero-v3/registry");
 export const CHAINS_PATH = resolve(REGISTRY_DIR, "chains.json");
 export const DEPLOYMENTS_PATH = resolve(REGISTRY_DIR, "deployments.json");
+/** Addresses of a chain upstream does not list yet (its own comment says how each is checked). */
+export const READ_FROM_CHAIN_PATH = resolve(REGISTRY_DIR, "read-from-chain.json");
 export const UPSTREAM_REPO = "dromos-labs/metadex-public";
 export const UPSTREAM_DIR = "deployment-addresses";
 
@@ -13,9 +15,14 @@ export function loadChains() {
   return JSON.parse(readFileSync(CHAINS_PATH, "utf8")).chains;
 }
 
+/** Upstream's files, and for a chain it does not list yet the ones read from the chain; a file upstream lists wins. */
 export function loadDeployments() {
-  return JSON.parse(readFileSync(DEPLOYMENTS_PATH, "utf8"));
+  const upstream = JSON.parse(readFileSync(DEPLOYMENTS_PATH, "utf8"));
+  return { ...upstream, files: { ...JSON.parse(readFileSync(READ_FROM_CHAIN_PATH, "utf8")).files, ...upstream.files } };
 }
+
+/** The first hour a chain has: the protocol's activation, or its own first hour when Aero added it later (chains.json). */
+export const firstHourOf = (chain, activation) => Math.max(Math.ceil(activation / 3600) * 3600, chain.firstHour ?? 0);
 
 /** RPC urls in fallback order. TAPE_RPC_<SLUG> (comma-separated) replaces the registry list. */
 export function rpcsFor(chain) {

@@ -3,7 +3,7 @@
 // Fetches every deployment-addresses/*.json at that commit and writes
 // lib/data/aero-v3/registry/deployments.json (addresses + sha256 of each raw file).
 // Fails, and writes nothing, if a file names a chain that chains.json does not know.
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import {
   DEPLOYMENTS_PATH,
   UPSTREAM_DIR,
@@ -12,6 +12,7 @@ import {
   fetchJson,
   fetchText,
   loadChains,
+  READ_FROM_CHAIN_PATH,
   parseFileName,
   rawUrl,
   sha256,
@@ -51,5 +52,7 @@ const out = {
   files,
 };
 writeFileSync(DEPLOYMENTS_PATH, JSON.stringify(out, null, 2) + "\n");
+const own = Object.keys(JSON.parse(readFileSync(READ_FROM_CHAIN_PATH, "utf8")).files).filter((n) => files[n]);
+if (own.length) console.log(`upstream lists these now, take them out of read-from-chain.json: ${own.join(", ")}`);
 const count = Object.values(files).reduce((n, f) => n + Object.keys(f.addresses).length, 0);
 console.log(`wrote ${names.length} files, ${count} addresses @ ${commit}`);

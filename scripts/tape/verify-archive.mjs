@@ -13,7 +13,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { loadChains } from "./registry-lib.mjs";
+import { firstHourOf, loadChains } from "./registry-lib.mjs";
 import { clientFor } from "./client.mjs";
 import { safeHead } from "./blocks.mjs";
 import { STORE_VERSION, TapeStore, dayOf } from "./store.mjs";
@@ -81,7 +81,7 @@ for (const chain of chains) {
       seen.set(b, (seen.get(b) ?? 0) + 1);
     }
   }
-  const from = Math.max(Math.ceil((activation ?? cursor) / HOUR) * HOUR, cursor - WINDOW_HOURS * HOUR);
+  const from = Math.max(firstHourOf(chain, activation ?? cursor), cursor - WINDOW_HOURS * HOUR);
   const gaps = [];
   const recorded = new Set(store.gaps(chain.chainId).map((g) => g.bucket)); // a recorded gap is a named hole, not a missing hour
   for (let h = from; h <= cursor; h += HOUR) {

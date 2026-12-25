@@ -1,7 +1,9 @@
 // A1 verifier: pnpm tape:verify-registry
-// 1. every registry file maps to a chain in chains.json, and every chain has files
+// 1. every registry file maps to a chain in chains.json, every chain has files, and every chain the root Voter has registered
+//    is in chains.json (Elysium was live from 2026-11-07 and missing until 2026-12-25)
 // 2. each chain's RPCs (every fallback) answer eth_chainId == the registered chainId
-// 3. each registry file still hashes to the raw upstream file at the pinned commit
+// 3. each registry file still hashes to the raw upstream file at the pinned commit; one upstream does not list yet
+//    (read-from-chain.json) holds only addresses upstream lists under the same name on another chain, with the same contract there
 // 4. eth_getCode != "0x" for every address on its chain
 //    - ROOT_SIDE_KEYS are checked on the root chain, and must equal the root adapter
 //      registered for that leaf chain
@@ -19,6 +21,8 @@ import {
   rpcsFor,
   sha256,
 } from "./registry-lib.mjs";
+import { clientFor } from "./client.mjs";
+import { rootStateAbi } from "./abis.mjs";
 
 const CONCURRENCY = 4;
 const RETRIES = 3;
@@ -67,6 +71,12 @@ for (const c of chains) if (!files.some(([, f]) => f.chain === c.slug)) fail(`${
 
 // Which chain each (file, key) address must have code on.
 const root = chains.find((c) => c.role === "root");
+try {
+  const live = await clientFor(root).readContract({ address: deployments.files[`root-${root.slug}.json`].addresses.voter, abi: rootStateAbi, functionName: "chains" });
+  for (const id of live.map(Number)) if (!chains.some((c) => c.chainId === id)) fail(`chain ${id} is registered in the root Voter and is not in chains.json`);
+} catch (err) {
+  fail(`Voter.chains(): ${err.shortMessage ?? err.message}`);
+}
 const rootAdapters = files.find(([name]) => name === `rootadapters-${root.slug}.json`)?.[1].addresses ?? {};
 const unset = [];
 const targets = []; // { slug, addr, where }
@@ -87,13 +97,36 @@ for (const [name, f] of files) {
   }
 }
 
+/** One contract on two chains: equal length, and what differs is short, the build's fingerprint (32 bytes) and a linked library's address. */
+const sameContract = (a, b) => {
+  if (!a || a === "0x" || a.length !== b?.length) return false;
+  let different = 0, stretch = 0;
+  for (let i = 2; i < a.length; i += 2) {
+    if (a.slice(i, i + 2) === b.slice(i, i + 2)) { stretch = 0; continue; }
+    different++;
+    if (++stretch > 32) return false;
+  }
+  return different * 100 <= a.length; // 2% of the bytes
+};
+async function sameAsATwin(name, f) {
+  const codeOn = (slug, addr) => rpc(rpcsFor(bySlug.get(slug))[0], "eth_getCode", [addr, "latest"]);
+  for (const [key, addr] of Object.entries(f.addresses)) {
+    const twins = files.filter(([, o]) => o.sha256 && o.group === f.group && o.addresses[key]?.toLowerCase() === addr.toLowerCase()).map(([, o]) => o.chain);
+    const mine = await codeOn(f.chain, addr);
+    let same = null;
+    for (const slug of twins) if (!same && sameContract(mine, await codeOn(slug, addr))) same = slug;
+    if (!same) fail(`${name}:${key}: ${addr} is not the contract of ${twins.join(", ") || "any chain upstream lists"}`);
+  }
+}
+
 // 3. integrity vs upstream at the pinned commit
 await pool(files, async ([name, f]) => {
   try {
+    if (!f.sha256) return await sameAsATwin(name, f);
     const got = sha256(await fetchText(rawUrl(commit, name)));
     if (got !== f.sha256) fail(`${name}: sha256 ${got} != pinned ${f.sha256}`);
   } catch (err) {
-    fail(`${name}: upstream fetch failed: ${err.message}`);
+    fail(`${name}: ${f.sha256 ? "upstream fetch" : "reading its code"} failed: ${err.message}`);
   }
 });
 

@@ -1,0 +1,24 @@
+{
+  "_comment": "Addresses of a chain the root Voter has registered and upstream's deployment-addresses folder does not list yet (Elysium, seen 2026-12-25; upstream's last change is of 2026-11-04). Only the contracts this app reads. They are the addresses upstream lists for Ink, Ethereum and Robinhood (one deployer, one order), and pnpm tape:verify-registry compares the code: the same contract, but for the build's fingerprint and the linked library's address. A file upstream lists takes the place of the one here.",
+  "files": {
+    "leaf-elysium.json": {
+      "chain": "elysium",
+      "group": "leaf",
+      "addresses": {
+        "factoryRegistry": "0xdd1705e23762F4D6e44D8C31BD8Ea80c54612239",
+        "gaugeManager": "0xbF234b32c5e58868243A4a14831626f3EdE7b183",
+        "leafVoter": "0x382409fad8503FbCdbB27A4211551fa03e884078",
+        "tokenRegistry": "0x564665E023390097f46EA9662a6061a5d700A7E1"
+      }
+    },
+    "pools-elysium.json": {
+      "chain": "elysium",
+      "group": "pools",
+      "addresses": {
+        "poolTape": "0x34bdD64B19D8631F936c2D07F19AAa6B83515992",
+        "stablePoolFactory": "0x78589E876edcEbdce72ee3436ab3c9AD3a7cEF2D",
+        "volatilePoolFactory": "0x8E6a9FCd1d638CC760Ffba397605Fe3355dE76D2"
+      }
+    }
+  }
+}

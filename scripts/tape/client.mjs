@@ -1,5 +1,5 @@
 // One viem client per registry chain. Public RPCs in fallback order (TAPE_RPC_<SLUG> overrides).
-// Multicall3 is at the canonical address on all 7 chains (getCode checked 2026-10-23).
+// Multicall3 is at the canonical address on every chain (getCode checked 2026-10-23, Elysium 2026-12-25).
 import { createPublicClient, defineChain, fallback, http, parseAbi } from "viem";
 import { rpcsFor } from "./registry-lib.mjs";
 
