@@ -16,7 +16,7 @@ on:
 
 permissions:
   contents: read
-  actions: read
+  actions: write # to start a job that has stopped
   issues: write
 
 jobs:

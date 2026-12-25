@@ -3,7 +3,7 @@
 // recovery; the heartbeat is pinged only after a healthy check and only when TAPE_HEARTBEAT_URL is set.
 //   node scripts/tape/verify-watchdog-issue.mjs
 import assert from "node:assert/strict";
-import { issueTitle, planIssue, shouldRedispatch, heartbeatTarget, apiFilesProblem } from "./watchdogIssue.mjs";
+import { issueTitle, planIssue, shouldRedispatch, heartbeatTarget, apiFilesProblem, fineProblem } from "./watchdogIssue.mjs";
 
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log(`ok  ${name}`); };
@@ -49,9 +49,19 @@ t("S1254: answer files older than 3 h, or no branch at all, are a problem; fresh
   assert.match(apiFilesProblem({ now, publishedAt: "2026-12-23T13:37:56Z" }), /4\.4 h old/);
   assert.match(apiFilesProblem({ now, publishedAt: null }), /no branch `api`/);
 });
+t("five-minute readings: a chain 45 minutes late, a check that found a difference and a check that stopped are problems", () => {
+  const now = 1_800_000_000, chain = (slug, age, error) => ({ slug, newest: now - age, ...(error ? { error } : {}) });
+  const fresh = { base: chain("base", 400), arc: chain("arc", 1200) };
+  assert.equal(fineProblem({ now, state: { chains: fresh } }), null);
+  assert.equal(fineProblem({ now, state: { chains: fresh, checked: { at: now - H, ok: true, said: ["PASS: x"] } } }), null);
+  assert.match(fineProblem({ now, state: { chains: { ...fresh, ink: chain("ink", H, "HTTP 503") } } }), /behind: ink 60 min \(HTTP 503\)\.$/);
+  assert.match(fineProblem({ now, state: { chains: fresh, checked: { at: now, ok: false, said: ["PASS: x", "FAIL: 3 differ"] } } }), /do not match: FAIL: 3 differ/);
+  assert.match(fineProblem({ now, state: { chains: fresh, checked: { at: now - 7 * H, ok: true, said: [] } } }), /last checked 7 h ago/);
+  assert.match(fineProblem({ now, state: null }), /no branch `fine`/);
+});
 t("watchdog.mjs uses the plan: assignee flag, the redispatch call, the ping", () => {
   const src = readFileSync(new URL("./watchdog.mjs", import.meta.url), "utf8");
-  for (const word of ["planIssue", "--add-assignee", "shouldRedispatch", "workflow\", \"run\"", "heartbeatTarget"]) assert.ok(src.includes(word), `watchdog.mjs lacks ${word}`);
+  for (const word of ["planIssue", "--add-assignee", "shouldRedispatch", "workflow\", \"run\"", "heartbeatTarget", "fineProblem", "fine.yml"]) assert.ok(src.includes(word), `watchdog.mjs lacks ${word}`);
 });
 t("S455: the repo-size warning is printed, never a problem (size alone does not turn a fresh archive unhealthy)", () => {
   const src = readFileSync(new URL("./watchdog.mjs", import.meta.url), "utf8");

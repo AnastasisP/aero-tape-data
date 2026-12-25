@@ -54,7 +54,7 @@ jobs:
         env:
           MINUTES: ${{ inputs.minutes || '55' }}
         run: |
-          end=$(( $(date +%s) + MINUTES * 60 )); good=0; bad=0
+          end=$(( $(date +%s) + MINUTES * 60 )); good=0; bad=0; was=999999
           publish() { # one commit without history; only what changed is sent
             ( cd "$RUNNER_TEMP/fine" && git add -A && ! git diff --cached --quiet && \
               git update-ref -d HEAD && git commit -q -m "fine: $(date -u +%FT%H:%MZ), run ${GITHUB_RUN_ID}" && \
@@ -65,15 +65,26 @@ jobs:
             if [ "$code" -eq 0 ]; then good=$((good + 1)); else bad=$((bad + 1)); fi
             publish
             now=$(date +%s)
-            # a chain still behind (the first run, a long stop) is read on at once
-            behind=$(node -p "Math.max(0, ...Object.values(JSON.parse(require('fs').readFileSync(process.env.RUNNER_TEMP + '/fine/v1/state.json', 'utf8')).chains).map((c) => c.behind || 0))")
-            if [ "$behind" -gt 0 ]; then echo "still $behind marks behind"; [ "$now" -lt "$end" ] && continue; break; fi
+            # chains still behind (the first run, a long stop) are read on at once, as long as that brings them closer
+            behind=$(node -p "Object.values(JSON.parse(require('fs').readFileSync(process.env.RUNNER_TEMP + '/fine/v1/state.json', 'utf8')).chains).reduce((n, c) => n + (c.behind || 0), 0)")
+            if [ "$behind" -gt 0 ] && [ "$behind" -lt "$was" ]; then was=$behind; echo "still $behind marks behind"; [ "$now" -lt "$end" ] && continue; break; fi
+            was=999999
             next=$(( (now / 300 + 1) * 300 + 20 ))
             [ "$next" -gt "$end" ] && break
             sleep $(( next - now ))
           done
           echo "$good good readings, $bad with a chain that failed"
           [ "$good" -gt 0 ]
+
+      # once a run: against the hourly tape and against what real holders earned; the watchdog reads the verdict
+      - name: Check the readings
+        if: always()
+        run: |
+          [ -d "$RUNNER_TEMP/fine/v1" ] || exit 0
+          code=0; node scripts/tape/fine-check.mjs --dir "$RUNNER_TEMP/fine" || code=$?
+          cd "$RUNNER_TEMP/fine" && git add -A
+          if ! git diff --cached --quiet; then git update-ref -d HEAD && git commit -q -m "fine: $(date -u +%FT%H:%MZ), checked" && git push -q -f origin fine:fine; fi
+          exit "$code"
 
       # a closed day of raw readings leaves the branch only when the release holds it with the same size
       - name: Closed raw days to the month's release

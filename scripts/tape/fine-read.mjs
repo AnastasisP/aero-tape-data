@@ -3,18 +3,18 @@
 // none, as long as the endpoints still serve that block (about two days).
 //   node scripts/tape/fine-read.mjs --dir <checkout of the branch> [--index <file or url>] [--chains base,ink] [--back <hours>] [--max <marks>]
 // Files: v1/state.json; v1/<chain>/marks.json; v1/<chain>/<gauge>.json (today) and v1/<chain>/<day>/<gauge>.json (closed days);
-// v1/<chain>/price/<token>.json; v1/raw/<chain>/<day>/<hour>.json.gz: what each mark read, as the contracts
+// v1/<chain>/price/<token>.json; v1/raw/<chain>/<day>/<first mark, HHMM>.json.gz: what each mark read, as the contracts
 // answered it, "<field of RAW>:<value>" for the fields that changed. The workflow moves closed raw days to a release and then deletes them.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { gunzipSync, gzipSync } from "node:zlib";
-import { parseAbi } from "viem";
-import { clPoolTapeAbi, leafStateAbi, poolTapeAbi, rewardsAbi } from "./abis.mjs";
+import { gzipSync } from "node:zlib";
+import { rewardsAbi } from "./abis.mjs";
 import { firstBlocks, safeHead } from "./blocks.mjs";
 import { clientForUrls, softMulticallAt, withRetry } from "./client.mjs";
 import { loadChains, loadDeployments, rpcsFor } from "./registry-lib.mjs";
 import { newSamples } from "./finePrices.mjs";
 import { DAY_SLOTS, KEEP_DAYS, STEP, addMark, boundariesOf, packMarks, splitDays, unpackMarks, weightAt } from "../../lib/data/aero-v3/tape/fine.mjs";
+import { CALLS_PER_GAUGE, callsOf, fineAbi, rawOf } from "../../lib/data/aero-v3/tape/fineReads.mjs";
 import { steady } from "../../lib/data/aero-v3/tape/steady.mjs";
 
 const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i === -1 ? fallback : process.argv[i + 1]; };
@@ -30,35 +30,12 @@ const CALLS = 400;
 /** Seconds after which a block is taken as final where the node does not say (15 blocks on Ethereum). */
 const SETTLED = 180;
 
-const gaugeAbi = parseAbi(["function pendingFees() view returns (uint256, uint256)", "function gaugeFactory() view returns (address)", "function emissionCap(address) view returns (uint128)"]);
 const v1 = (...p) => join(dir, "v1", ...p.map(String));
 const readJson = (p) => (existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null);
 const write = (p, body) => { mkdirSync(dirname(p), { recursive: true }); if (!existsSync(p) || readFileSync(p, "utf8") !== body) writeFileSync(p, body); };
 const dayName = (day) => new Date(day * 86400_000).toISOString().slice(0, 10);
-const text = (v) => (typeof v === "bigint" ? v.toString() : String(Number(v)));
 
-const REWARDS = ["feeRewardPerVotingPower", "bufferedFees0", "bufferedFees1", "lastPendingFees0", "lastPendingFees1", "totalSupply"];
-const CALLS_PER_GAUGE = 1 + REWARDS.length + 3;
-
-/** The reads of one gauge, the same at every mark. */
-function callsOf(leafVoter, g) {
-  return [
-    { address: leafVoter, abi: leafStateAbi, functionName: "gaugeStates", args: [g.gauge] },
-    ...REWARDS.map((functionName) => ({ address: g.rewards, abi: rewardsAbi, functionName })),
-    { address: g.gauge, abi: gaugeAbi, functionName: "pendingFees" },
-    { address: g.factory, abi: gaugeAbi, functionName: "emissionCap", args: [g.gauge] },
-    { address: g.tape, abi: g.poolType === "cl" ? clPoolTapeAbi : poolTapeAbi, functionName: "accumulators", args: [g.pool] },
-  ];
-}
-
-/** The answers of one gauge as RAW (fine.mjs) and its supply; null when the gauge did not exist yet or a read failed at this block. */
-function rawOf(r) {
-  if (r.some((x) => !x.ok)) return null;
-  const v = r.map((x) => x.value);
-  const p = v[0][8], [acc0, acc1] = v[1], [pend0, pend1] = v[7];
-  const t = Array.isArray(v[9]) ? { fee0: v[9][0], fee1: v[9][1], vol0: v[9][2], vol1: v[9][3], swaps: v[9][9] } : { fee0: v[9].cumulativeFee0, fee1: v[9].cumulativeFee1, vol0: v[9].cumulativeVolume0, vol1: v[9].cumulativeVolume1, swaps: v[9].swapCount };
-  return { raw: [p.bias, p.slope, p.ts, p.permanentStakeBalance, acc0, acc1, v[2], v[3], v[4], v[5], pend0, pend1, v[8], t.fee0, t.fee1, t.vol0, t.vol1, t.swaps].map(text), supply: v[6] };
-}
+const said = (e) => String(e.shortMessage ?? e.message ?? e).slice(0, 160);
 
 const inTurn = async (n, items, work) => { let k = 0; await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (k < items.length) { const i = k++; await work(items[i], i); } })); };
 
@@ -76,11 +53,10 @@ async function readChain(chain, index, files) {
   // from the last mark on; after a stop longer than the endpoints remember, from where they still answer (the gap stays a gap)
   const cursor = Math.max(marks.at(-1)?.slot ?? 0, newest - Math.round((back * 3600) / STEP) - 1);
   const slots = Array.from({ length: Math.min(newest - cursor, most) }, (_, i) => cursor + 1 + i);
-  const behind = newest - cursor - slots.length;
-  if (!slots.length) return { marks: marks.length, read: 0, newest: cursor, behind };
+  if (!slots.length) return { marks: marks.length, read: 0, newest: cursor, behind: newest - cursor };
 
   const recs = new Map(gauges.map((g) => [g.gauge, readJson(v1(id, `${g.gauge}.json`))]));
-  const factories = await softMulticallAt(client, head.number, gauges.map((g) => ({ address: g.gauge, abi: gaugeAbi, functionName: "gaugeFactory" })), CALLS);
+  const factories = await softMulticallAt(client, head.number, gauges.map((g) => ({ address: g.gauge, abi: fineAbi, functionName: "gaugeFactory" })), CALLS);
   const live = gauges.filter((g, i) => { g.factory = factories[i].ok ? factories[i].value : null; return g.factory; });
   const calls = live.flatMap((g) => callsOf(leafVoter, g));
 
@@ -94,14 +70,27 @@ async function readChain(chain, index, files) {
     if (Number(b.timestamp) < slots[0] * STEP) lo = b;
     else if (far > 10) throw new Error(`no block before the first mark (${b.number})`);
   }
-  const boundary = await firstBlocks(client, slots.map((s) => s * STEP), lo, head, 8, (blockNumber) => withRetry(() => client.getBlock({ blockNumber })));
+  const boundary = await firstBlocks(slots.map((s) => s * STEP), lo, head, (blockNumber) => withRetry(() => client.getBlock({ blockNumber })));
   const tBlocks = Date.now() - t0;
 
+  // a mark no node answers for ends the run there: the marks before it are kept, the next run goes on from it
   const got = new Array(slots.length);
+  let cut = null;
   await inTurn(AT_ONCE, slots, async (slot, i) => {
-    const res = await withRetry(() => softMulticallAt(client, boundary[i].number, calls, CALLS));
-    got[i] = live.map((_, k) => rawOf(res.slice(k * CALLS_PER_GAUGE, (k + 1) * CALLS_PER_GAUGE)));
+    if (cut && i > cut.at) return;
+    try {
+      const res = await withRetry(() => softMulticallAt(client, boundary[i].number, calls, CALLS));
+      got[i] = live.map((_, k) => {
+        const answers = res.slice(k * CALLS_PER_GAUGE, (k + 1) * CALLS_PER_GAUGE);
+        return answers.some((x) => !x.ok) ? null : rawOf(answers.map((x) => x.value)); // null: not created yet at this block
+      });
+    } catch (error) {
+      if (!cut || i < cut.at) cut = { at: i, error };
+    }
   });
+  if (cut?.at === 0) throw cut.error;
+  if (cut) slots.length = cut.at;
+  const behind = newest - cursor - slots.length;
   const tReads = Date.now() - t0 - tBlocks;
 
   // in order: each mark after the one before it
@@ -122,7 +111,7 @@ async function readChain(chain, index, files) {
       const next = addMark(rec, slot, now.raw, supplies.get(g.gauge) ?? (rec ? weightAt(rec.points.at(-1), prevTs, known) : 0n), now.supply);
       if (next !== rec) {
         if (rec && next.rows.length > rec.rows.length && next.rows.at(-1).slice(1, 3).some((v) => v.startsWith("-"))) negative.push(`${g.gauge}@${slot} ${next.rows.at(-1).slice(1, 3)}`);
-        recs.set(g.gauge, { ...next, tokens: g.tokens });
+        recs.set(g.gauge, next);
         changed[g.gauge] = now.raw.flatMap((v, f) => (v === rec?.last[f] ? [] : [`${f}:${v}`])).join(" ");
       }
       supplies.set(g.gauge, now.supply);
@@ -137,27 +126,29 @@ async function readChain(chain, index, files) {
   for (const g of live) {
     const rec = recs.get(g.gauge);
     if (!rec) continue;
-    const { head: h, closed } = splitDays({ ...rec, slopes: slopes.get(g.gauge) ?? {} }, today);
+    // with where it is read, so the page can read the newest marks of an open pool itself
+    const links = { gauge: g.gauge, rewards: g.rewards, factory: g.factory.toLowerCase(), tape: g.tape, pool: g.pool, poolType: g.poolType };
+    const { head: h, closed } = splitDays({ ...rec, tokens: g.tokens, links, slopes: slopes.get(g.gauge) ?? {} }, today);
     for (const { day, file } of closed) write(v1(id, dayName(day), `${g.gauge}.json`), JSON.stringify({ v: 1, ...file }));
     write(v1(id, `${g.gauge}.json`), JSON.stringify({ v: 1, ...h, days: (h.days ?? []).filter((d) => d >= today - KEEP_DAYS) }));
   }
   for (const name of readdirSync(v1(id))) if (/^\d{4}-\d\d-\d\d$/.test(name) && name < dayName(today - KEEP_DAYS)) rmSync(v1(id, name), { recursive: true });
   const kept = marks.filter((m) => m.slot >= first);
-  write(v1(id, "marks.json"), JSON.stringify({ v: 1, step: STEP, ...packMarks(kept) }));
-  for (const [hour, rows] of rawByHour) {
-    const at = new Date(hour * 3600_000).toISOString(), p = v1("raw", id, at.slice(0, 10), `${at.slice(11, 13)}.json.gz`);
-    const old = existsSync(p) ? JSON.parse(gunzipSync(readFileSync(p)).toString()) : [];
+  write(v1(id, "marks.json"), JSON.stringify({ v: 1, step: STEP, leafVoter, ...packMarks(kept) }));
+  // written once and never again: a file that grows would be sent whole at every run
+  for (const rows of rawByHour.values()) {
+    const at = new Date(rows[0].slot * STEP * 1000).toISOString(), p = v1("raw", id, at.slice(0, 10), `${at.slice(11, 13)}${at.slice(14, 16)}.json.gz`);
     mkdirSync(dirname(p), { recursive: true });
-    writeFileSync(p, gzipSync(JSON.stringify([...old, ...rows]), { level: 9 }));
+    writeFileSync(p, gzipSync(JSON.stringify(rows), { level: 9 }));
   }
-  return { marks: kept.length, read: slots.length, newest: marks.at(-1).slot, behind, gauges: live.length, unread, odd: odd.length, oddFirst: odd[0], negative: negative.length, negativeFirst: negative.slice(0, 3), headLag: Math.round(Date.now() / 1000 - Number(head.timestamp)), s: [tBlocks, tReads, Date.now() - t0 - tBlocks - tReads].map((x) => Math.round(x / 1000)) };
+  return { marks: kept.length, read: slots.length, newest: marks.at(-1).slot, behind, ...(cut ? { cut: said(cut.error) } : {}), gauges: live.length, unread, odd: odd.length, oddFirst: odd[0], negative: negative.length, negativeFirst: negative.slice(0, 3), headLag: Math.round(Date.now() / 1000 - Number(head.timestamp)), s: [tBlocks, tReads, Date.now() - t0 - tBlocks - tReads].map((x) => Math.round(x / 1000)) };
 }
 
 /** What each gauge's slope loses at the week boundaries its points cross up to `ts`: read once, all gauges in one go, into `slopes`. */
 async function readSlopes(client, block, leafVoter, wanted, ts, slopes) {
   const want = wanted.flatMap(({ gauge, points }) => [...new Set(points.flatMap((p) => boundariesOf(p, ts)))].filter((b) => slopes.get(gauge)?.[b] === undefined).map((b) => [gauge, b]));
   if (!want.length) return;
-  const res = await withRetry(() => softMulticallAt(client, block, want.map((args) => ({ address: leafVoter, abi: leafStateAbi, functionName: "gaugeSlopeChanges", args })), CALLS));
+  const res = await withRetry(() => softMulticallAt(client, block, want.map((args) => ({ address: leafVoter, abi: fineAbi, functionName: "gaugeSlopeChanges", args })), CALLS));
   want.forEach(([gauge, b], i) => { if (!res[i].ok) throw new Error(`slope change of ${gauge} at ${b} not read`); slopes.set(gauge, { ...slopes.get(gauge), [b]: res[i].value.toString() }); });
 }
 
@@ -177,11 +168,11 @@ const t0 = Date.now();
 await Promise.all(chains.map(async (chain) => {
   try {
     const r = await readChain(chain, index, files);
-    state.chains[chain.chainId] = { slug: chain.slug, newest: r.newest * STEP, marks: r.marks, behind: r.behind, ok: true };
+    state.chains[chain.chainId] = { slug: chain.slug, newest: r.newest * STEP, marks: r.marks, behind: r.behind, ok: !r.cut, ...(r.cut ? { error: r.cut } : {}) };
     console.log(chain.slug.padEnd(10), JSON.stringify(r));
   } catch (e) {
     // the chain's files stay as they were: the next run reads the same marks again
-    state.chains[chain.chainId] = { ...state.chains[chain.chainId], slug: chain.slug, ok: false, error: String(e.shortMessage ?? e.message ?? e).slice(0, 160) };
+    state.chains[chain.chainId] = { ...state.chains[chain.chainId], slug: chain.slug, ok: false, error: said(e) };
     console.error(chain.slug.padEnd(10), "FAILED", String(e.stack ?? e).slice(0, 600));
   }
 }));

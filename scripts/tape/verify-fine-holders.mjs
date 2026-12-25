@@ -72,5 +72,6 @@ for (const [i, { id, gauge }] of pairs.entries()) {
   }
 }
 for (const w of wrong.slice(0, 12)) console.error(`  - ${w}`);
-console.log(`${wrong.length || compared < Math.min(5, want) ? "FAIL" : "PASS"} (seed ${startSeed}): ${compared} holdings over ${Math.round((b.ts - a.ts) / 60)} min on Base, ${exact} of ${compared * 2} amounts within 50 wei, the furthest ${(worst * 100).toFixed(3)}% off, ${wrong.length} over 0.5%`);
+// too few holdings that nobody touched between the marks: no verdict, never a failure of the data
+console.log(`${wrong.length ? "FAIL" : compared < Math.min(5, want) ? "NOT CHECKED" : "PASS"} (seed ${startSeed}): ${compared} holdings over ${Math.round((b.ts - a.ts) / 60)} min on Base, ${exact} of ${compared * 2} amounts within 50 wei, the furthest ${(worst * 100).toFixed(3)}% off, ${wrong.length} over 0.5%`);
 process.exit(wrong.length || compared < Math.min(5, want) ? 1 : 0);

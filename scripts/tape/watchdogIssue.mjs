@@ -32,6 +32,19 @@ export function apiFilesProblem({ now, publishedAt }) {
   return `The answer files (branch \`api\`) are ${(age / 3600).toFixed(1)} h old (published ${publishedAt}).`;
 }
 
+// The five-minute readings (branch `fine`, v1/state.json): a chain whose newest one is older than 45 minutes, or a check of them
+// (fine-check.mjs) that found a difference or has not run for 6 hours.
+export const FINE_MAX_AGE_SECONDS = 45 * 60;
+const FINE_CHECK_MAX_AGE_SECONDS = 6 * 3600;
+export function fineProblem({ now, state }) {
+  if (!state) return "The five-minute readings are not published: there is no branch `fine`.";
+  const late = Object.values(state.chains).filter((c) => now - (c.newest ?? 0) > FINE_MAX_AGE_SECONDS);
+  if (late.length) return `Five-minute readings are behind: ${late.map((c) => `${c.slug} ${Math.round((now - (c.newest ?? 0)) / 60)} min${c.error ? ` (${c.error})` : ""}`).join(", ")}.`;
+  if (state.checked && !state.checked.ok) return `The five-minute readings do not match: ${state.checked.said.filter((l) => l.startsWith("FAIL")).join(" ")}`;
+  if (state.checked && now - state.checked.at > FINE_CHECK_MAX_AGE_SECONDS) return `The five-minute readings were last checked ${Math.round((now - state.checked.at) / 3600)} h ago.`;
+  return null;
+}
+
 // The dead man's switch URL (healthchecks.io): ping on healthy, /fail on a problem, nothing when no URL is set.
 export function heartbeatTarget({ url, healthy }) {
   const base = String(url ?? "").trim().replace(/\/$/, "");

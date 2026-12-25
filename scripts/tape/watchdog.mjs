@@ -1,12 +1,12 @@
 // OPS-2 — archive watchdog, separate from the archive job. Opens or updates one GitHub issue when nothing has been
 // saved to `data` for 2 h, the last 2 archive runs on main did not succeed, or the answer files (branch `api`) are older
-// than 3 h; closes it on recovery.
+// than 3 h, or the five-minute readings (branch `fine`) stopped or do not match; closes it on recovery.
 //   node scripts/tape/watchdog.mjs [--force-stale] [--force-healthy] [--force-boundary]
 // Needs GH_TOKEN and GITHUB_REPOSITORY; the gh CLI is on every GitHub runner.
 import { execFileSync } from "node:child_process";
 import { checkVisitor } from "../../lib/data/aero-v3/tape/visitorCheck.mjs";
 import { repoSizeProblem } from "../../lib/data/aero-v3/tape/monthArchive.mjs";
-import { planIssue, shouldRedispatch, heartbeatTarget, apiFilesProblem } from "./watchdogIssue.mjs";
+import { planIssue, shouldRedispatch, heartbeatTarget, apiFilesProblem, fineProblem } from "./watchdogIssue.mjs";
 
 const repo = process.env.GITHUB_REPOSITORY ?? "AnastasisP/aero-tape-data";
 const OWNER = process.env.WATCHDOG_OWNER ?? repo.split("/")[0];
@@ -69,6 +69,18 @@ try {
   if (stale) problems.push(stale);
 } catch (err) {
   problems.push(`Reading the age of the answer files failed: ${String(err.message).slice(0, 200)}`);
+}
+// the five-minute readings: their job starts itself again; when it has stopped, it is started here
+try {
+  const { json: state } = await fetchJson(`https://raw.githubusercontent.com/${repo}/fine/v1/state.json`);
+  const late = fineProblem({ now, state: state ?? null });
+  if (late) {
+    problems.push(late);
+    const running = JSON.parse(gh("run", "list", "-R", repo, "--workflow", "fine.yml", "-L", "5", "--json", "status")).some((r) => r.status !== "completed");
+    if (!running) { gh("workflow", "run", "fine.yml", "-R", repo, "--ref", "main"); console.log("started fine.yml"); }
+  }
+} catch (err) {
+  problems.push(`Reading the state of the five-minute readings failed: ${String(err.message).slice(0, 200)}`);
 }
 const unhealthy = !process.argv.includes("--force-healthy") && problems.length > 0;
 
