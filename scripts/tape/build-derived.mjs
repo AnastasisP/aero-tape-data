@@ -184,11 +184,14 @@ for (const chain of chains) {
 // tokens changes; the hours (block, time) go to per-day files and `allocThrough` to the
 // index, so an hour without activity touches one hours file per chain.
 const allocThrough = {};
+const allocFrom = {};
 for (const chain of chains) {
   const through = Math.min(store.metricCursor(chain.chainId, "allocation-change") ?? -1, store.metricCursor(chain.chainId, "token-leaf-state") ?? -1);
   if (through < 0) continue;
   allocThrough[chain.chainId] = through;
   const rows = rowsOf(chain.chainId, ["allocation-change", "token-leaf-state", "leaf-state"]).filter((r) => r.bucket <= through);
+  const first = rows.reduce((m, r) => (r.metric === "allocation-change" && r.bucket < m ? r.bucket : m), Infinity);
+  if (first < Infinity) allocFrom[chain.chainId] = first;
   const byDay = new Map();
   for (const r of rows.filter((x) => x.metric === "leaf-state").sort((a, b) => a.bucket - b.bucket)) {
     const day = new Date(r.bucket * 1000).toISOString().slice(0, 10);
@@ -286,6 +289,8 @@ if (last) {
 }
 // A40: the newest hour the position-history shards cover, per chain
 index.allocThrough = allocThrough;
+// S1366: their first hour: a holding that stands since then began earlier. One shard alone cannot tell (a small chain has 4 locks in one)
+index.allocFrom = allocFrom;
 // A42: archive health over the last 7 days of runs (state/all/runs/<day>.jsonl)
 {
   const logDir = join(dir, "state", "all", "runs");
