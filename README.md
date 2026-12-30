@@ -32,3 +32,17 @@ protocol's `earnedFees` for 25 real veNFTs (`verify-parity`).
 Contract addresses come from `dromos-labs/metadex-public` `deployment-addresses/` at a
 pinned commit (`lib/data/aero-v3/registry/deployments.json`). Measurement rules that bind
 any future claim made from this data: `PREREG.md`.
+
+## Rights and use
+
+Copyright (c) 2026 AnastasisP. All rights reserved, for the code and the files of this
+repository.
+
+- You may read them, link to them and use their figures, if you name the source.
+- Not allowed: copying the data or the code in bulk, reselling the data, publishing a
+  copy under another name.
+- Facts read from a blockchain belong to nobody, and you can read them there yourself.
+  Prices come from DefiLlama. Packages made by others keep their own licences.
+- Descriptive data only: no advice. Offered as it is, with no promise that it is right
+  or always up.
+- Independent. Not affiliated with Dromos Labs or Aero.
